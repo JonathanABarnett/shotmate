@@ -2,6 +2,7 @@ import Sheet from "../Sheet";
 import { ENTRY_KINDS, type EntryKind } from "../entryKinds";
 
 const SUBTITLES: Record<EntryKind, string> = {
+  daily: "Hunger, energy, sleep & symptoms — any day",
   shot: "Dose, injection site & time",
   weight: "A quick step on the scale",
   calories: "The day's total, straight from Lose It",

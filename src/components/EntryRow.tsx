@@ -19,7 +19,7 @@ export default function EntryRow({ entry, unit, onEdit }: Props) {
         <div className="entry-title">{title}</div>
         <div className="entry-sub">{sub}</div>
       </span>
-      <span className="entry-time">{fmtTime(entry.item.ts)}</span>
+      <span className="entry-time">{entry.kind === "daily" ? "Daily" : fmtTime(entry.item.ts)}</span>
     </button>
   );
 }

@@ -16,7 +16,7 @@ import SheetRouter from "./components/sheets/SheetRouter";
 import type { ActiveSheet } from "./components/sheets/types";
 import OnboardingView from "./views/onboarding/OnboardingView";
 import HomeView from "./views/home/HomeView";
-import TrendsView from "./views/trends/TrendsView";
+import TrendsView, { type TrendPanelKey } from "./views/trends/TrendsView";
 import HistoryView from "./views/history/HistoryView";
 import HelpView from "./views/help/HelpView";
 import SettingsView from "./views/settings/SettingsView";
@@ -24,6 +24,8 @@ import ReportView from "./views/report/ReportView";
 
 function sheetForEntry(entry: Entry): ActiveSheet {
   switch (entry.kind) {
+    case "daily":
+      return { kind: "daily", day: entry.item.day };
     case "shot":
       return { kind: "shot", existing: entry.item };
     case "weight":
@@ -47,6 +49,7 @@ export default function App() {
   const { data, dispatch } = useStore();
   const { toast, showToast, dismissToast } = useToast();
   const [tab, setTab] = useState<Tab>("home");
+  const [trendsPanel, setTrendsPanel] = useState<TrendPanelKey>("weight");
   const [inSettings, setInSettings] = useState(false);
   const [inReport, setInReport] = useState(false);
   const [sheet, setSheet] = useState<ActiveSheet>(null);
@@ -58,8 +61,7 @@ export default function App() {
   // Home-screen shortcuts / notification taps: open straight into the right sheet.
   useLaunchAction((action) => {
     if (action === "checkin") {
-      setTab("home");
-      setTimeout(() => document.querySelector(".checkin-card")?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+      setSheet({ kind: "daily" });
     } else {
       setSheet({ kind: action });
     }
@@ -82,7 +84,13 @@ export default function App() {
 
   const goTo = (nextTab: Tab) => {
     setInSettings(false);
+    if (nextTab === "trends") setTrendsPanel("weight");
     setTab(nextTab);
+  };
+  const openTrends = (panel: TrendPanelKey = "weight") => {
+    setTrendsPanel(panel);
+    setInSettings(false);
+    setTab("trends");
   };
 
   return (
@@ -97,7 +105,8 @@ export default function App() {
             <HomeView
               installPrompt={installPrompt}
               onLogShot={() => setSheet({ kind: "shot" })}
-              onSeeTrends={() => goTo("trends")}
+              onLogDaily={(day) => setSheet({ kind: "daily", day })}
+              onSeeTrends={openTrends}
               onSeeHistory={() => goTo("history")}
               sync={sync}
               showToast={showToast}
@@ -110,6 +119,8 @@ export default function App() {
           )}
           {tab === "trends" && (
             <TrendsView
+              key={trendsPanel}
+              initialPanel={trendsPanel}
               onAddPhoto={() => setSheet({ kind: "photo" })}
               onEditPhoto={(photo) => setSheet({ kind: "photo", existing: photo })}
               showToast={showToast}

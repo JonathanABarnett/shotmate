@@ -1,5 +1,6 @@
-import type { AppData, Entry, Unit } from "../types";
+import type { AppData, DailyLogEntry, Entry, Unit } from "../types";
 import { activityTypeInfo, fmtDistance } from "./activity";
+import { dayEnergy, dayFoodNoise, dayHunger } from "./checkin";
 import { fmtDayFull, startOfDay } from "./dates";
 import { isFeelingFine, severityMeta } from "./effects";
 import { fmtLength, lengthUnit, MEASURES } from "./measures";
@@ -12,14 +13,29 @@ export function buildEntries(data: AppData): Entry[] {
   const entries: Entry[] = [
     ...data.shots.map((item): Entry => ({ kind: "shot", item })),
     ...data.weights.map((item): Entry => ({ kind: "weight", item })),
-    ...data.effects.map((item): Entry => ({ kind: "effect", item })),
+    ...data.effects.filter((item) => item.checkinDay == null).map((item): Entry => ({ kind: "effect", item })),
     ...data.measures.map((item): Entry => ({ kind: "measure", item })),
     ...data.photos.map((item): Entry => ({ kind: "photo", item })),
     ...data.wins.map((item): Entry => ({ kind: "win", item })),
     ...data.activities.map((item): Entry => ({ kind: "activity", item })),
     ...data.vitals.map((item): Entry => ({ kind: "vitals", item })),
+    ...dailyEntries(data).map((item): Entry => ({ kind: "daily", item })),
   ];
   return entries.sort((a, b) => b.item.ts - a.item.ts);
+}
+
+function dailyEntries(data: AppData): DailyLogEntry[] {
+  const days = new Set([
+    ...data.checkins.map((c) => c.day),
+    ...data.intake.map((i) => i.day),
+    ...data.effects.flatMap((e) => e.checkinDay != null ? [e.checkinDay] : []),
+  ]);
+  return [...days].map((day) => ({
+    id: `daily-${day}`, ts: day, day,
+    checkin: data.checkins.find((c) => c.day === day),
+    intake: data.intake.find((i) => i.day === day),
+    effect: data.effects.find((e) => e.checkinDay === day),
+  }));
 }
 
 export interface EntrySummary {
@@ -29,6 +45,22 @@ export interface EntrySummary {
 
 export function entrySummary(entry: Entry, unit: Unit): EntrySummary {
   switch (entry.kind) {
+    case "daily": {
+      const { checkin, intake, effect } = entry.item;
+      const ratings = checkin ? [
+        ["Hunger", dayHunger(checkin)], ["Energy", dayEnergy(checkin)],
+        ["Food noise", dayFoodNoise(checkin)], ["Sleep", checkin.sleep],
+      ] as const : [];
+      const details = [
+        ...ratings.flatMap(([label, value]) => value != null ? [`${label} ${Number(value.toFixed(1))}/5`] : []),
+        ...(effect ? [effect.effects.join(", ")] : []),
+        ...(intake?.kcal != null ? [`${intake.kcal} kcal`] : []),
+        ...(intake && intake.proteinG > 0 ? [`${intake.proteinG} g protein`] : []),
+        ...(intake && intake.waterFlOz > 0 ? [`${intake.waterFlOz} fl oz water`] : []),
+        ...(checkin?.note ? [checkin.note] : []),
+      ];
+      return { title: "Daily log", sub: details.join(" · ") || "Tap to edit your day" };
+    }
     case "shot": {
       const { doseMg, site, note } = entry.item;
       return { title: `Shot · ${doseMg} mg`, sub: note ? `${siteLabel(site)} — ${note}` : siteLabel(site) };

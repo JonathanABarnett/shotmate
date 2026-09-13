@@ -25,6 +25,8 @@ export interface EffectEntry {
   effects: string[];
   severity: Severity;
   note?: string;
+  /** A daily symptom summary, separate from individually timed symptom entries. */
+  checkinDay?: number;
 }
 
 export type MeasureKey = "chest" | "waist" | "stomach" | "hips" | "arm" | "thigh";
@@ -102,6 +104,7 @@ export type CheckinSlot = "morning" | "afternoon" | "evening";
 export interface CheckinMoment {
   hunger?: Scale5;
   energy?: Scale5;
+  foodNoise?: Scale5;
 }
 
 /** A day's check-ins (day = local start-of-day ms): sleep once, hunger/energy per time of day. */
@@ -110,13 +113,25 @@ export interface CheckinEntry {
   day: number;
   /** last night's sleep quality */
   sleep?: Scale5;
+  note?: string;
   slots?: Partial<Record<CheckinSlot, CheckinMoment>>;
   /** pre-slot readings with no time of day — old entries only; read via momentsOf() */
   hunger?: Scale5;
   energy?: Scale5;
 }
 
+/** Combined history row; the underlying daily records remain in their own collections. */
+export interface DailyLogEntry {
+  id: string;
+  ts: number;
+  day: number;
+  checkin?: CheckinEntry;
+  intake?: DailyIntake;
+  effect?: EffectEntry;
+}
+
 export type ThemePref = "auto" | "light" | "dark";
+export type CrewStyle = "quiet" | "balanced" | "lively";
 
 /** Optional Home cards the user can hide in Settings → Appearance. */
 export type HomeCardKey = "checkin" | "cycle" | "intake" | "goal" | "photos" | "crew";
@@ -151,6 +166,12 @@ export interface Settings {
   siteMapMirror?: boolean;
   /** Home cards the user chose to hide */
   hiddenHomeCards?: HomeCardKey[];
+  crewStyle?: CrewStyle;
+  crewMutedIds?: string[];
+  crewFavoriteIds?: string[];
+  /** Personal context for the fictional cast; this does not change medical records. */
+  crewStartLabel?: string;
+  crewC25k?: boolean;
   proteinGoalG?: number;
   waterGoalFlOz?: number;
   /** daily calorie budget, e.g. from Lose It — display only */
@@ -187,6 +208,7 @@ export interface AppData {
 }
 
 export type Entry =
+  | { kind: "daily"; item: DailyLogEntry }
   | { kind: "shot"; item: Shot }
   | { kind: "weight"; item: WeightEntry }
   | { kind: "effect"; item: EffectEntry }

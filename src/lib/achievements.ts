@@ -214,7 +214,7 @@ export function achievements(data: AppData, now = Date.now()): Achievement[] {
     make("mi-100", "🗺️", "The long haul", `${fmtDistance(100, unit)} of logged movement, all told`, totalMiles, 100),
     make("mi-250", "🛤️", "The long road", `${fmtDistance(250, unit)} of logged movement, all told`, totalMiles, 250),
     make("run-1", "💨", "Runner now", "First run logged", runs.length, 1),
-    make("run-20", "⏱️", "Twenty nonstop", "A single run of 20+ minutes", longestRunMin, 20),
+    make("run-20", "⏱️", "Twenty-minute session", "A run session of 20+ minutes logged", longestRunMin, 20),
     make("run-5k", "🏁", "The full 5K", `One run covering ${fmtDistance(3.1, unit)}`, longestRunMi, 3.1),
     make("cross-3", "🤸", "Mix it up", "Three different activity types logged", typesUsed, 3),
     make("protein-7", "🥩", "Protein week", "Hit your protein goal 7 days", proteinDaysHit(data), 7),

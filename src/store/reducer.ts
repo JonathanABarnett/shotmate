@@ -4,6 +4,7 @@ import type {
   CheckinEntry,
   CheckinMoment,
   CheckinSlot,
+  DailyIntake,
   EffectEntry,
   MeasurementEntry,
   PhotoEntry,
@@ -14,7 +15,7 @@ import type {
   WeightEntry,
   WinEntry,
 } from "../types";
-import { slotFor } from "../lib/checkin";
+import { hasCheckinContent, slotFor } from "../lib/checkin";
 import { emptyData } from "../lib/defaults";
 import { startOfDay } from "../lib/dates";
 import { uid } from "../lib/ids";
@@ -37,7 +38,8 @@ export type Action =
   | { type: "addIntake"; ts: number; proteinG?: number; waterFlOz?: number; kcal?: number }
   | { type: "importIntake"; days: { day: number; kcal?: number; proteinG?: number }[] }
   | { type: "addActivities"; items: ActivityEntry[] }
-  | { type: "setCheckin"; ts: number; slot?: CheckinSlot; hunger?: Scale5; energy?: Scale5; sleep?: Scale5 }
+  | { type: "setCheckin"; ts: number; slot?: CheckinSlot; hunger?: Scale5; energy?: Scale5; foodNoise?: Scale5; sleep?: Scale5 }
+  | { type: "saveDailyLog"; checkin: CheckinEntry; effect?: EffectEntry; intake?: DailyIntake }
   | { type: "markAchievementsSeen"; keys: string[] }
   | { type: "loadSample" }
   | { type: "importData"; data: AppData }
@@ -141,11 +143,12 @@ function applySetCheckin(state: AppData, action: Extract<Action, { type: "setChe
   const day = startOfDay(action.ts);
   const existing = state.checkins.find((c) => c.day === day);
   const slot = action.slot ?? slotFor(action.ts);
-  const hasReading = action.hunger != null || action.energy != null;
+  const hasReading = action.hunger != null || action.energy != null || action.foodNoise != null;
   const moment: CheckinMoment = {
     ...existing?.slots?.[slot],
     ...(action.hunger != null ? { hunger: action.hunger } : {}),
     ...(action.energy != null ? { energy: action.energy } : {}),
+    ...(action.foodNoise != null ? { foodNoise: action.foodNoise } : {}),
   };
   const updated: CheckinEntry = {
     ...existing,
@@ -155,6 +158,30 @@ function applySetCheckin(state: AppData, action: Extract<Action, { type: "setChe
     slots: hasReading ? { ...existing?.slots, [slot]: moment } : existing?.slots,
   };
   return { ...state, checkins: upsertById(state.checkins, updated) };
+}
+
+/** One save replaces only this day's summary and totals; timed symptoms stay intact. */
+function applyDailyLog(state: AppData, action: Extract<Action, { type: "saveDailyLog" }>): AppData {
+  if (!Number.isFinite(action.checkin.day)) return state;
+  const day = startOfDay(action.checkin.day);
+  if (day > startOfDay(Date.now())) return state;
+  const prior = state.checkins.find((c) => c.day === day);
+  const checkin = { ...action.checkin, id: prior?.id ?? action.checkin.id, day };
+  const checkins = state.checkins.filter((c) => c.day !== day);
+  if (hasCheckinContent(checkin)) checkins.push(checkin);
+  const priorEffect = state.effects.find((e) => e.checkinDay === day);
+  const effects = state.effects.filter((e) => e.checkinDay !== day);
+  if (action.effect?.effects.length) {
+    effects.push({ ...action.effect, id: priorEffect?.id ?? action.effect.id, checkinDay: day });
+  }
+  let intake = state.intake;
+  if (action.intake) {
+    const previous = state.intake.find((i) => i.day === day);
+    const total = { ...action.intake, id: previous?.id ?? action.intake.id, day };
+    intake = state.intake.filter((i) => i.day !== day);
+    if (total.kcal != null || total.proteinG > 0 || total.waterFlOz > 0) intake.push(total);
+  }
+  return { ...state, checkins, effects, intake };
 }
 
 export function reducer(state: AppData, action: Action): AppData {
@@ -175,6 +202,8 @@ export function reducer(state: AppData, action: Action): AppData {
       return { ...state, activities: [...state.activities, ...action.items] };
     case "setCheckin":
       return applySetCheckin(state, action);
+    case "saveDailyLog":
+      return applyDailyLog(state, action);
     case "markAchievementsSeen":
       return { ...state, seenAchievements: [...new Set([...state.seenAchievements, ...action.keys])] };
     case "loadSample":

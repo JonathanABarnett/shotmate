@@ -11,6 +11,7 @@ type Filter = "all" | Entry["kind"];
 
 const FILTERS: { key: Filter; label: string }[] = [
   { key: "all", label: "All" },
+  { key: "daily", label: "Daily logs" },
   { key: "shot", label: "Shots" },
   { key: "weight", label: "Weight" },
   { key: "measure", label: "Body" },
@@ -37,7 +38,9 @@ export default function HistoryView({ onEdit }: Props) {
     const { title, sub } = entrySummary(entry, unit);
     return `${title} ${sub}`.toLowerCase().includes(needle);
   };
-  const entries = buildEntries(data).filter((e) => (filter === "all" || e.kind === filter) && matches(e));
+  const entries = buildEntries(data).filter((e) =>
+    (filter === "all" || e.kind === filter || (filter === "effect" && e.kind === "daily" && !!e.item.effect)) && matches(e)
+  );
   const groups = groupEntriesByDay(entries);
 
   return (

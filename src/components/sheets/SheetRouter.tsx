@@ -9,6 +9,7 @@ import LogPhotoSheet from "./LogPhotoSheet";
 import LogWinSheet from "./LogWinSheet";
 import LogActivitySheet from "./LogActivitySheet";
 import LogVitalsSheet from "./LogVitalsSheet";
+import LogDailySheet from "./LogDailySheet";
 import type { ActiveSheet } from "./types";
 
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
 export default function SheetRouter({ sheet, onClose, onOpen, onDone }: Props) {
   if (!sheet) return null;
   switch (sheet.kind) {
+    case "daily":
+      return <LogDailySheet onClose={onClose} onDone={onDone} day={sheet.day} />;
     case "menu":
       return <LogMenuSheet onClose={onClose} onPick={onOpen} />;
     case "shot":

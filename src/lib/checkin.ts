@@ -20,6 +20,14 @@ export const ENERGY_LABELS: Record<Scale5, string> = {
   5: "Great",
 };
 
+export const FOOD_NOISE_LABELS: Record<Scale5, string> = {
+  1: "Quiet",
+  2: "Occasional",
+  3: "Noticeable",
+  4: "Frequent",
+  5: "Hard to tune out",
+};
+
 /** Last night's sleep — quality, not hours, so it's one tap. */
 export const SLEEP_LABELS: Record<Scale5, string> = {
   1: "Rough night",
@@ -62,6 +70,12 @@ const readings = (entry: CheckinEntry, key: keyof CheckinMoment) =>
 /** The day's average hunger across its check-ins (undefined when none). */
 export const dayHunger = (entry: CheckinEntry) => mean(readings(entry, "hunger"));
 export const dayEnergy = (entry: CheckinEntry) => mean(readings(entry, "energy"));
+export const dayFoodNoise = (entry: CheckinEntry) => mean(readings(entry, "foodNoise"));
+
+export function hasCheckinContent(entry: CheckinEntry): boolean {
+  return entry.sleep != null || !!entry.note?.trim() ||
+    momentsOf(entry).some((m) => m.hunger != null || m.energy != null || m.foodNoise != null);
+}
 
 export function todayCheckin(data: AppData, now = Date.now()): CheckinEntry | undefined {
   const day = startOfDay(now);

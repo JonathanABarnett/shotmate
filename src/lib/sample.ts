@@ -175,6 +175,7 @@ function sampleCheckins(shots: Shot[], now: number, rnd: () => number): CheckinE
       slots[slot.key] = {
         hunger: clamp(hungerBase + SLOT_HUNGER[slot.key] + (rnd() - 0.5) * 1.2),
         energy: clamp(energyBase + SLOT_ENERGY[slot.key] + (rnd() - 0.5) * 1.2),
+        foodNoise: clamp(1.6 + offset * 0.25 + (rnd() - 0.5) * 2),
       };
     }
     entries.push({ id: uid(), day, sleep, slots });

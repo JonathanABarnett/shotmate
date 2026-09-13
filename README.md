@@ -25,7 +25,11 @@ own devices and get shot-day reminders.
 - **Provider report** — a one-tap printable summary (weight chart, injections, side
   effects, measurements) for appointments.
 - **Shot-day calendar** — download a repeating calendar event with a reminder (.ics).
-- **Daily check-ins** — hunger & energy for morning, afternoon, and evening plus last night's sleep, all on Home; they feed the cycle-pattern, sleep-vs-hunger, and time-of-day insights.
+- **Daily log** — hunger, energy, optional food noise, sleep, symptoms, notes, and optional food/water totals in one sheet. Open it from Home or the + menu; use Today, Yesterday, or a date picker to catch up. Edit past daily logs (including intake-only days) from History. Ratings can be cleared, and separately timed symptom entries stay intact.
+- **Shot-cycle comparison** — Trends → Shot cycles aligns selected cycles by days since injection, with hunger, energy, food noise, sleep, symptoms, and relative weight views. Defaults to an earlier cycle at the same recorded dose, shows data coverage, and compares matching elapsed windows. Unlogged days stay unknown.
+- **Daily encouragement & observations** — a gentle welcome after a logging gap, explicit symptom-free days out of logged days, and food-noise averages across two completed weeks once each has at least three logged days. Descriptive observations, without inferred symptoms on missing days or treatment recommendations.
+- **Your crew** — six openly fictional characters with 144 additional context-aware replies and 36 rotating life updates. They notice daily logging, C25K-related run/walk records, rough days, supported food-noise observations, and earlier wins. Replies link back to their recorded context; repeated lines are filtered and Quiet / Balanced / Lively caps the Home feed at 1 / 3 / 5 posts per day. Favorite or mute characters and adjust August 21 / C25K context under “Tune your crew.” Scheduled replies refresh while the app is open, and the ongoing story continues beyond six months.
+- **Food & training** — Trends → Moves pairs the last seven completed days of calories/protein with recorded workout types/minutes, hunger, and energy. Averages use logged food days only. The calorie budget remains user-set; the app does not infer precise calorie burn from workout minutes or weight change.
 - **Insights** — a dedicated Trends tab of cross-referenced patterns, each unlocking only once
   there's enough data to be honest: milestones & goal ETA, pace/plateau detection, hunger &
   energy across the shot cycle, tape vs. scale, shot-day water weight, side effects after dose
@@ -69,6 +73,7 @@ your real data (demo mode never saves).
 | --- | --- |
 | `npm run dev` | Start the dev server |
 | `npm run build` | Typecheck + production build to `dist/` |
+| `npm test` | Domain and persistence tests in UTC and America/Chicago (Node 24+) |
 | `npm run preview` | Serve the production build locally |
 | `npm run icons` | Regenerate PNG icons from `public/icon.svg` |
 | `node scripts/screenshots.mjs` | Capture app screenshots (dev server must be running) |

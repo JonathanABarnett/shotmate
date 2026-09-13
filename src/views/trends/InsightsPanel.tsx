@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useNow } from "../../hooks/useNow";
 import { Lock } from "lucide-react";
 import type { AppData } from "../../types";
 import {
@@ -24,6 +25,7 @@ import { ActivityPaceCard, AdherenceCard, CreepCard, MovementCard, SleepCard, Ti
 import { DoseStepsCard, SitesCard } from "./insights/shotInsights";
 import AchievementsCard from "./insights/AchievementsCard";
 import MomentsCard from "./insights/MomentsCard";
+import DailyPatternsCard from "./insights/DailyPatternsCard";
 import { achievements } from "../../lib/achievements";
 import { earnedDates, moments } from "../../lib/moments";
 
@@ -59,6 +61,7 @@ function LockedList({ items }: { items: Locked[] }) {
 
 /** Cross-referenced patterns — each card appears only once its data threshold is met. */
 export default function InsightsPanel({ data }: { data: AppData }) {
+  const now = useNow();
   const unit = data.settings.unit;
   const creep = hungerEnergyByCycleDay(data);
   const sleep = sleepInsight(data);
@@ -76,7 +79,7 @@ export default function InsightsPanel({ data }: { data: AppData }) {
   const sites = siteRotationHealth(data);
   const adherence = adherenceStats(data);
   // replays every day of history once per data change — cheap, and the only way badge dates stay honest
-  const feed = useMemo(() => moments(data), [data]);
+  const feed = useMemo(() => moments(data, now), [data, now]);
 
   const locked: Locked[] = [
     ...(creep ? [] : [{ title: "Hunger & energy across your cycle", needs: "about 8 daily check-ins on Home" }]),
@@ -99,7 +102,8 @@ export default function InsightsPanel({ data }: { data: AppData }) {
   return (
     <>
       <AchievementsCard items={achievements(data)} earnedOn={earnedDates(feed)} />
-      <MomentsCard feed={feed} />
+      <MomentsCard feed={feed} settings={data.settings} now={now} />
+      <DailyPatternsCard data={data} />
       {outlook && <OutlookCard outlook={outlook} unit={unit} goalLbs={data.settings.goalLbs} />}
       {trend && <TrendCard trend={trend} unit={unit} />}
       {week && <WeekOverWeekCard week={week} unit={unit} />}

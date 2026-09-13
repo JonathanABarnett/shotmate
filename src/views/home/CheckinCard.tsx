@@ -1,108 +1,69 @@
-import { useState } from "react";
-import type { AppData, CheckinSlot, Scale5 } from "../../types";
-import { ENERGY_LABELS, HUNGER_LABELS, SCALE, SLEEP_LABELS, SLOTS, slotFor, todayCheckin } from "../../lib/checkin";
+import { ArrowRight, CalendarDays, HeartPulse } from "lucide-react";
+import type { AppData } from "../../types";
+import { dayEnergy, dayFoodNoise, dayHunger, SLOTS, todayCheckin } from "../../lib/checkin";
+import { startOfDay } from "../../lib/dates";
+import { returnToCheckinMessage } from "../../lib/dailyEncouragement";
 import { cycleOffsetDays } from "../../lib/insights/shared";
-import { useStore } from "../../store/StoreProvider";
 
-type Tone = "hunger" | "energy" | "sleep";
-
-interface ScaleRowProps {
-  label: string;
-  emoji: string;
-  tone: Tone;
-  value?: Scale5;
-  labels: Record<Scale5, string>;
-  onPick: (value: Scale5) => void;
-}
-
-function ScaleRow({ label, emoji, tone, value, labels, onPick }: ScaleRowProps) {
-  return (
-    <div className="checkin-row">
-      <div className="row-between">
-        <span className="checkin-label">
-          {emoji} {label}
-        </span>
-        <span className="scale-value">{value ? labels[value] : "tap to rate"}</span>
-      </div>
-      <div className="scale">
-        <div className="scale-dots" role="radiogroup" aria-label={label}>
-          {SCALE.map((n) => (
-            <button
-              key={n}
-              role="radio"
-              aria-checked={value === n}
-              aria-label={`${label} ${n}: ${labels[n]}`}
-              className={`scale-dot ${tone}${value === n ? " active" : ""}`}
-              onClick={() => onPick(n)}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-        <div className="scale-ends" aria-hidden="true">
-          <span>{labels[1]}</span>
-          <span>{labels[5]}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-interface SlotTabsProps {
-  value: CheckinSlot;
-  current: CheckinSlot;
-  filled: (slot: CheckinSlot) => boolean;
-  onChange: (slot: CheckinSlot) => void;
-}
-
-/** Morning / afternoon / evening — the current one is preselected; later ones wait their turn. */
-function SlotTabs({ value, current, filled, onChange }: SlotTabsProps) {
-  const order = SLOTS.map((s) => s.key);
-  return (
-    <div className="chip-row slot-row" role="tablist" aria-label="Time of day">
-      {SLOTS.map((s) => (
-        <button
-          key={s.key}
-          role="tab"
-          aria-selected={value === s.key}
-          disabled={order.indexOf(s.key) > order.indexOf(current)}
-          className={`chip slot-chip${value === s.key ? " active" : ""}`}
-          onClick={() => onChange(s.key)}
-        >
-          {s.emoji} {s.label}
-          {filled(s.key) && <span className="slot-check"> ✓</span>}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** Hunger & energy per part of the day, sleep once — the inputs behind the cycle, sleep, and time-of-day insights. */
-export default function CheckinCard({ data }: { data: AppData }) {
-  const { dispatch } = useStore();
+/** A small invitation into the complete, editable daily log. */
+export default function CheckinCard({ data, onOpen }: { data: AppData; onOpen: (day?: number) => void }) {
   const now = Date.now();
+  const day = startOfDay(now);
   const today = todayCheckin(data, now);
-  const current = slotFor(now);
-  const [slot, setSlot] = useState<CheckinSlot>(current);
-  const moment = today?.slots?.[slot];
+  const yesterday = new Date(day);
+  yesterday.setDate(yesterday.getDate() - 1);
   const offset = cycleOffsetDays(now, data.shots);
-  const filled = (key: CheckinSlot) => today?.slots?.[key]?.hunger != null || today?.slots?.[key]?.energy != null;
-  const set = (patch: { hunger?: Scale5; energy?: Scale5; sleep?: Scale5 }) =>
-    dispatch({ type: "setCheckin", ts: now, slot, ...patch });
+  const filledSlots = SLOTS.filter(({ key }) => {
+    const moment = today?.slots?.[key];
+    return moment?.hunger != null || moment?.energy != null || moment?.foodNoise != null;
+  });
+  const hasSymptoms = data.effects.some((effect) => effect.checkinDay === day);
+  const hasFuel = data.intake.some((entry) => entry.day === day);
+  const hasLog = Boolean(today || hasSymptoms || hasFuel);
+  const returnMessage = !hasLog ? returnToCheckinMessage(data.checkins, now) : undefined;
+  const metrics = [
+    { label: "Hunger", value: today && dayHunger(today), emoji: "🍽️" },
+    { label: "Energy", value: today && dayEnergy(today), emoji: "⚡" },
+    { label: "Sleep", value: today?.sleep, emoji: "😴" },
+    ...(today && dayFoodNoise(today) != null ? [{ label: "Food noise", value: dayFoodNoise(today), emoji: "💭" }] : []),
+  ];
+  const recorded = [
+    filledSlots.length > 0 ? `${filledSlots.length} ${filledSlots.length === 1 ? "moment" : "moments"} recorded` : undefined,
+    today?.sleep != null ? "sleep noted" : undefined,
+    hasSymptoms ? "symptoms noted" : undefined,
+    hasFuel ? "fuel logged" : undefined,
+    today?.note ? "note saved" : undefined,
+  ].filter(Boolean);
 
   return (
-    <section className="card checkin-card">
+    <section className="card checkin-card daily-card">
       <div className="card-title-row">
         <div>
-          <h3 className="card-title">How's today?</h3>
-          <div className="card-sub">Hunger &amp; energy for each part of the day, sleep once</div>
+          <h3 className="card-title">How’s today?</h3>
+          <div className="card-sub">A little context for how this dose feels</div>
         </div>
         {offset != null && <span className="pill-note violet">cycle day {offset + 1}</span>}
       </div>
-      <SlotTabs value={slot} current={current} filled={filled} onChange={setSlot} />
-      <ScaleRow label="Hunger" emoji="🍽️" tone="hunger" value={moment?.hunger} labels={HUNGER_LABELS} onPick={(hunger) => set({ hunger })} />
-      <ScaleRow label="Energy" emoji="⚡" tone="energy" value={moment?.energy} labels={ENERGY_LABELS} onPick={(energy) => set({ energy })} />
-      <ScaleRow label="Sleep (last night)" emoji="😴" tone="sleep" value={today?.sleep} labels={SLEEP_LABELS} onPick={(sleep) => set({ sleep })} />
+      <div className="daily-card-metrics">
+        {metrics.map(({ label, value, emoji }) => (
+          <div className="daily-card-metric" key={label}>
+            <span>{emoji} {label}</span>
+            <strong>{value != null ? <>{Number.isInteger(value) ? value : value.toFixed(1)}<small> / 5</small></> : <small>Not logged</small>}</strong>
+          </div>
+        ))}
+      </div>
+      <p className="daily-card-context">
+        {recorded.length > 0 ? recorded.join(" · ") : hasLog ? "Your daily ratings are saved." : returnMessage ?? "Good days, hard days, ordinary days — they all count."}
+      </p>
+      <button className="btn btn-subtle btn-block" onClick={() => onOpen(day)}>
+        <HeartPulse size={17} /> {hasLog ? "Update today’s log" : "Log how I feel"} <ArrowRight size={16} />
+      </button>
+      <div className="daily-card-footer">
+        <span>Log what you remember. Skip the rest.</span>
+        <button className="link-btn" onClick={() => onOpen(yesterday.getTime())}>
+          <CalendarDays size={14} /> Yesterday
+        </button>
+      </div>
     </section>
   );
 }

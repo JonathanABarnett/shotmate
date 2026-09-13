@@ -9,6 +9,7 @@ export interface EntrySheetProps {
 export type ActiveSheet =
   | null
   | { kind: "menu" }
+  | { kind: "daily"; day?: number }
   | { kind: "shot"; existing?: Shot }
   | { kind: "weight"; existing?: WeightEntry }
   | { kind: "calories" }

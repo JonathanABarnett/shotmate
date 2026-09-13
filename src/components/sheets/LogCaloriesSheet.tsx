@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { DAY, startOfDay } from "../../lib/dates";
-import { fuelVsPace } from "../../lib/insights";
 import { calorieBudget, todayIntake } from "../../lib/intake";
 import { calorieReply } from "../../lib/logReplies";
 import { useStore } from "../../store/StoreProvider";
@@ -31,12 +30,9 @@ export default function LogCaloriesSheet({ onClose, onDone }: EntrySheetProps) {
   const [draft, setDraft] = useState(() => (kcalFor("today") > 0 ? String(kcalFor("today")) : ""));
   const current = kcalFor(day);
   const budget = calorieBudget(data);
-  const burn = fuelVsPace(data)?.impliedBurnKcal;
   const hint = budget
     ? `Your budget is ${budget} kcal — grab the day's total from Lose It.`
-    : burn
-      ? `Your own numbers say you burn about ${burn.toLocaleString()} kcal a day — grab the day's total from Lose It.`
-      : "Grab the day's total from Lose It (or wherever you count).";
+    : "Grab the day's food total from Lose It (or wherever you count). Workouts are tracked separately.";
   const parsed = Math.round(Number(draft));
   const valid = draft.trim() !== "" && Number.isFinite(parsed) && parsed >= 0 && parsed <= MAX_KCAL;
 

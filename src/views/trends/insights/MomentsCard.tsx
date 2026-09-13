@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Moment, MomentKind } from "../../../lib/moments";
+import type { Settings } from "../../../types";
 import { crewComments, crewReactions } from "../../../lib/crew";
 import { fmtDayFull } from "../../../lib/dates";
 import CrewAvatar from "../../../components/CrewAvatar";
@@ -21,9 +22,9 @@ function tally(reactions: { emoji: string }[]): [string, number][] {
   return [...counts.entries()];
 }
 
-function MomentRow({ moment, open, onToggle }: { moment: Moment; open: boolean; onToggle: () => void }) {
-  const reactions = crewReactions(moment);
-  const thread = crewComments(moment).filter((c) => c.ts <= Date.now());
+function MomentRow({ moment, open, onToggle, settings, now }: { moment: Moment; open: boolean; onToggle: () => void; settings: Settings; now: number }) {
+  const reactions = crewReactions(moment, settings);
+  const thread = crewComments(moment, settings).filter((c) => c.ts <= now);
   return (
     <div className="moment-row-wrap">
       <button className="moment-row" aria-expanded={open} onClick={onToggle}>
@@ -60,7 +61,7 @@ function MomentRow({ moment, open, onToggle }: { moment: Moment; open: boolean; 
 }
 
 /** The trophy room: every badge, milestone, record, and win, with the day it happened and the crew's take. */
-export default function MomentsCard({ feed }: { feed: Moment[] }) {
+export default function MomentsCard({ feed, settings, now }: { feed: Moment[]; settings: Settings; now: number }) {
   const [showAll, setShowAll] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const shown = showAll ? feed : feed.slice(0, PREVIEW);
@@ -78,7 +79,7 @@ export default function MomentsCard({ feed }: { feed: Moment[] }) {
       ) : (
         <div className="moment-list">
           {shown.map((m) => (
-            <MomentRow key={m.key} moment={m} open={openKey === m.key} onToggle={() => setOpenKey((k) => (k === m.key ? null : m.key))} />
+              <MomentRow key={m.key} moment={m} settings={settings} now={now} open={openKey === m.key} onToggle={() => setOpenKey((k) => (k === m.key ? null : m.key))} />
           ))}
         </div>
       )}

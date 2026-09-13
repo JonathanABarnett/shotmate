@@ -63,11 +63,11 @@ export function FuelCard({ fuel, unit }: WithUnit & { fuel: FuelCheck }) {
     <InsightCard
       emoji="🔥"
       title="Fuel vs. pace"
-      sub={`Average of ${fuel.days} logged days vs your 3-week trend — an estimate, not gospel`}
+      sub={`${fuel.days} of ${fuel.windowDays} completed days with calories · weight change over the same window`}
       tone={fuel.careNote ? "note" : "info"}
       stats={[
-        { value: `${fuel.avgKcal}`, label: "kcal in / day" },
-        { value: `${fuel.impliedBurnKcal}`, label: "implied burn" },
+        { value: `${fuel.avgKcal}`, label: "avg kcal / logged day" },
+        { value: `${fuel.days}/${fuel.windowDays}`, label: "food days logged" },
         { value: `${signedWeight(fuel.weeklyRateLbs, unit)}/wk`, label: "trend" },
       ]}
       headline={fuel.careNote ? `${fuel.summary} ${fuel.careNote}` : fuel.summary}

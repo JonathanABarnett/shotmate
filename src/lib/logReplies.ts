@@ -8,7 +8,7 @@ import { isLongestYet, isNewLow } from "./records";
 import { streak } from "./shots";
 import { fmtWeight } from "./weight";
 
-/** A morning this far above the 7-day trend is fluid, not fat — worth saying so before it stings. */
+/** A higher reading gets context from recent measurements, without guessing its cause. */
 const JUMP_ABOVE_TREND_LBS = 1.5;
 const MIN_WEIGHINS_FOR_TREND = 5;
 
@@ -21,7 +21,7 @@ export function weightReply(data: AppData, entry: WeightEntry): string {
   }
   const trend = previous.length >= MIN_WEIGHINS_FOR_TREND ? trendWeightLbs({ ...data, weights: previous }, entry.ts) : undefined;
   if (trend != null && entry.lbs - trend >= JUMP_ABOVE_TREND_LBS) {
-    return `${fmtWeekday(entry.ts)} jump — a one-day rise over your trend is almost always water, not fat. The 7-day line tells the truth ⚖️`;
+    return `${fmtWeekday(entry.ts)} weigh-in saved. One reading is only part of the picture — your recent trend adds context ⚖️`;
   }
   return "Weight logged ⚖️";
 }
@@ -38,7 +38,7 @@ export function effectReply(data: AppData, entry: EffectEntry): string {
   const buckets = effectTimingBuckets(data);
   const peak = buckets.length ? buckets.reduce((a, b) => (b.count > a.count ? b : a)) : undefined;
   if (offset != null && peak && peak.count >= 2 && offset === peak.offsetDays) {
-    return "Noted — right on your usual pattern, and it fades 💛";
+    return "Noted — you've logged symptoms around this cycle day before. This adds context for your next check-in 💛";
   }
   return "Noted — hope you feel better soon 💛";
 }

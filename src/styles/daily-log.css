@@ -1,0 +1,256 @@
+.daily-card-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.daily-card-metrics:has(.daily-card-metric:nth-child(4)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.daily-card-metric {
+  display: grid;
+  gap: 7px;
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--surface-2);
+}
+
+.daily-card-metric > span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.daily-card-metric strong {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.daily-card-metric small {
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.daily-card-context {
+  margin: 12px 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.daily-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+
+.daily-card-footer > span {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.daily-card-footer .link-btn {
+  min-height: 44px;
+}
+
+.daily-intro {
+  margin: 0 0 16px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.daily-date-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.daily-date-row .chip {
+  min-height: 44px;
+}
+
+.daily-date-input {
+  flex: 1 1 145px;
+  min-width: 0;
+  width: auto;
+  padding: 10px;
+  font-size: 13px;
+  min-height: 44px;
+}
+
+.daily-section-title {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.daily-slot-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.daily-slot-row .chip {
+  flex: 1 1 auto;
+  padding: 10px 8px;
+  min-height: 44px;
+  font-size: 12px;
+}
+
+.daily-slot-row .chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.daily-rating {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.daily-rating .scale-dots {
+  margin-top: 10px;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+.daily-rating .scale-dot {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.scale-dot.food-noise.active {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.daily-extra {
+  border: 1px solid var(--hairline-strong);
+  border-radius: 15px;
+  margin: 12px 0;
+  padding: 0 13px;
+}
+
+.daily-extra > summary {
+  cursor: pointer;
+  min-height: 49px;
+  padding: 14px 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+
+.daily-extra > summary > span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-3);
+  margin-left: 6px;
+}
+
+.daily-extra[open] {
+  padding-bottom: 12px;
+}
+
+.daily-extra .chip {
+  white-space: normal;
+  min-height: 44px;
+}
+
+.daily-extra .daily-rating:last-child {
+  margin-bottom: 2px;
+}
+
+.daily-detail-hint {
+  line-height: 1.55;
+  margin: 0 0 12px;
+}
+
+.daily-sleep {
+  padding-top: 1px;
+  padding-bottom: 8px;
+}
+
+.daily-sleep .daily-rating {
+  margin-bottom: 7px;
+}
+
+.daily-severity {
+  margin-top: 16px;
+}
+
+.daily-fuel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.daily-fuel-grid .field-label {
+  font-size: 11px;
+  margin-bottom: 0;
+}
+
+.daily-fuel-grid .input {
+  margin-top: 7px;
+  padding: 12px 8px;
+  font-size: 13px;
+}
+
+.daily-note {
+  margin-top: 18px;
+}
+
+.daily-note > span {
+  color: var(--ink-3);
+  font-weight: 500;
+  font-size: 11px;
+}
+
+.daily-note textarea {
+  display: block;
+  margin-top: 8px;
+}
+
+.daily-save {
+  position: sticky;
+  bottom: -26px;
+  background: var(--surface);
+  padding: 14px 0 2px;
+  margin-top: 5px;
+  border-top: 1px solid var(--hairline);
+}
+
+.daily-save .field-hint {
+  text-align: center;
+  font-size: 11px;
+  margin: 9px 0;
+}
+
+.daily-error {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--danger);
+  margin: 8px 0;
+}
+
+@media (max-width: 360px) {
+  .daily-fuel-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .daily-slot-row .chip {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+}

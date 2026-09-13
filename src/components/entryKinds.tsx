@@ -1,6 +1,6 @@
 import { Camera, Flame, Footprints, HeartPulse, Ruler, Scale, Stethoscope, Syringe, Trophy, type LucideIcon } from "lucide-react";
 
-export type EntryKind = "shot" | "weight" | "calories" | "effect" | "measure" | "photo" | "win" | "activity" | "vitals";
+export type EntryKind = "daily" | "shot" | "weight" | "calories" | "effect" | "measure" | "photo" | "win" | "activity" | "vitals";
 
 export type Tone = "violet" | "teal" | "coral" | "gold" | "sky" | "rose" | "green" | "navy";
 
@@ -12,6 +12,7 @@ export interface EntryKindMeta {
 
 /** Insertion order doubles as the log-menu order. */
 export const ENTRY_KINDS: Record<EntryKind, EntryKindMeta> = {
+  daily: { label: "Daily log", tone: "teal", Icon: HeartPulse },
   shot: { label: "Shot", tone: "violet", Icon: Syringe },
   weight: { label: "Weight", tone: "teal", Icon: Scale },
   calories: { label: "Calories", tone: "gold", Icon: Flame },

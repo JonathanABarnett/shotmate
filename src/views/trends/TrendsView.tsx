@@ -13,11 +13,14 @@ import VitalsPanel from "./VitalsPanel";
 import PhotosCard from "./PhotosCard";
 import ActivityPanel from "./ActivityPanel";
 import EffectsPanel from "./EffectsPanel";
+import CyclePanel from "./CyclePanel";
+import TrainingFuelCard from "./TrainingFuelCard";
 
-type PanelKey = "weight" | "insights" | "level" | "body" | "vitals" | "activity" | "effects";
+export type TrendPanelKey = "weight" | "cycles" | "insights" | "level" | "body" | "vitals" | "activity" | "effects";
 
 const PANELS = [
   { key: "weight", label: "Weight" },
+  { key: "cycles", label: "Shot cycles" },
   { key: "insights", label: "Insights" },
   { key: "level", label: "Medication" },
   { key: "body", label: "Body" },
@@ -27,24 +30,25 @@ const PANELS = [
 ] as const;
 
 interface Props {
+  initialPanel?: TrendPanelKey;
   onAddPhoto: () => void;
   onEditPhoto: (photo: PhotoEntry) => void;
   showToast: (message: string) => void;
 }
 
-export default function TrendsView({ onAddPhoto, onEditPhoto, showToast }: Props) {
+export default function TrendsView({ initialPanel = "weight", onAddPhoto, onEditPhoto, showToast }: Props) {
   const { data } = useStore();
-  const [panel, setPanel] = useState<PanelKey>("weight");
+  const [panel, setPanel] = useState<TrendPanelKey>(initialPanel);
 
   // The Vitals tab earns its spot with the first labs entry — logging it stays in the + menu.
   const panels = PANELS.filter((p) => p.key !== "vitals" || data.vitals.length > 0);
-  const active: PanelKey = panels.some((p) => p.key === panel) ? panel : "weight";
+  const active: TrendPanelKey = panels.some((p) => p.key === panel) ? panel : "weight";
 
   return (
     <div className="view">
       <SegmentedControl
         ariaLabel="Trend charts"
-        options={panels.map((p) => ({ key: p.key as PanelKey, label: p.label }))}
+        options={panels.map((p) => ({ key: p.key as TrendPanelKey, label: p.label }))}
         value={active}
         onChange={setPanel}
       />
@@ -55,6 +59,7 @@ export default function TrendsView({ onAddPhoto, onEditPhoto, showToast }: Props
         </>
       )}
       {active === "insights" && <InsightsPanel data={data} />}
+      {active === "cycles" && <CyclePanel data={data} />}
       {active === "level" && (
         <>
           <LevelPanel data={data} />
@@ -69,7 +74,7 @@ export default function TrendsView({ onAddPhoto, onEditPhoto, showToast }: Props
         </>
       )}
       {active === "vitals" && <VitalsPanel data={data} />}
-      {active === "activity" && <ActivityPanel data={data} showToast={showToast} />}
+      {active === "activity" && <><TrainingFuelCard data={data} /><ActivityPanel data={data} showToast={showToast} /></>}
       {active === "effects" && <EffectsPanel data={data} />}
     </div>
   );
