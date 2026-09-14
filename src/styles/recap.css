@@ -1,0 +1,47 @@
+.recap-card { display: grid; gap: 15px; }
+.recap-week-nav { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-block: 1px solid var(--hairline); }
+.recap-arrow { flex: none; display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 12px; color: var(--brand); background: var(--brand-soft); }
+.recap-arrow:disabled { opacity: 0.35; cursor: default; }
+.recap-week-label { flex: 1; min-width: 0; display: grid; gap: 3px; text-align: center; color: var(--ink-2); }
+.recap-week-label strong { font-size: 13px; font-weight: 800; color: var(--ink); }
+.recap-week-label span { font-size: 10px; line-height: 1.5; }
+.recap-latest { min-height: 40px; justify-self: center; font-size: 12px; font-weight: 800; color: var(--brand); }
+.recap-letter { display: grid; gap: 14px; }
+.recap-card .recap-text { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.8; color: var(--ink-2); }
+.recap-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.recap-stats > div { display: grid; align-content: start; gap: 3px; min-width: 0; padding: 12px; border-radius: var(--r-sm); background: var(--surface-2); }
+.recap-stats strong { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; }
+.recap-stats span { font-size: 11px; font-weight: 600; color: var(--ink-2); }
+.recap-c25k { display: grid; gap: 8px; background: var(--green-soft); border-radius: var(--r-sm); padding: 13px; }
+.recap-c25k h4,
+.recap-detail-body h4 { font-size: 12px; font-weight: 800; }
+.recap-c25k p { font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+.recap-session-links { display: grid; gap: 5px; }
+.recap-session-links button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px; text-align: left; border-radius: 8px; border: 1px solid var(--hairline-strong); font-size: 11px; font-weight: 700; }
+.recap-session-links button span:last-child { display: flex; align-items: center; gap: 4px; font-size: 10px; }
+.recap-win { display: grid; gap: 6px; text-align: left; padding: 14px; background: var(--rose-soft); border-radius: var(--r-sm); }
+.recap-win > span { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: var(--ink-2); }
+.recap-win q { font-size: 14px; font-weight: 600; line-height: 1.65; overflow-wrap: anywhere; }
+.recap-encouragement { color: var(--ink-2); font-size: 13px; line-height: 1.75; }
+.recap-details { border-top: 1px solid var(--hairline); }
+.recap-details > summary { padding: 15px 0 3px; min-height: 44px; font-size: 12px; font-weight: 800; color: var(--brand); cursor: pointer; }
+.recap-detail-body { display: grid; gap: 18px; padding-top: 15px; }
+.recap-detail-body > section { display: grid; gap: 8px; }
+.recap-detail-body p { font-size: 12px; line-height: 1.65; color: var(--ink-2); }
+.recap-method { font-size: 11px !important; }
+.recap-ratings { margin: 0; display: grid; }
+.recap-ratings > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--hairline); font-size: 12px; }
+.recap-ratings dt { font-weight: 700; }
+.recap-ratings dd { margin: 0; display: flex; gap: 8px; align-items: baseline; }
+.recap-ratings dd > span { font-size: 10px; color: var(--ink-2); }
+.recap-sources { list-style: none; margin: 0; padding: 0; }
+.recap-sources button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 0; min-height: 44px; text-align: left; border-bottom: 1px solid var(--hairline); }
+.recap-sources button > span { min-width: 0; flex: 1; display: grid; gap: 3px; }
+.recap-sources strong { font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.recap-sources small { font-size: 10px; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.recap-sources svg { flex: none; color: var(--brand); }
+.recap-source-toggle { min-height: 44px; color: var(--brand); font-size: 12px; font-weight: 800; }
+@media (max-width: 360px) {
+  .recap-session-links button { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .recap-week-label strong { font-size: 12px; }
+}

@@ -24,6 +24,8 @@ const HOME_CARDS: { key: HomeCardKey; label: string }[] = [
   { key: "goal", label: "Goal & milestones" },
   { key: "photos", label: "Progress photos" },
   { key: "crew", label: "Your crew" },
+  { key: "c25k", label: "Your C25K chapter" },
+  { key: "recap", label: "Weekly recap" },
 ];
 
 type FuelMode = "full" | "calories";

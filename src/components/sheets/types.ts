@@ -17,5 +17,5 @@ export type ActiveSheet =
   | { kind: "measure"; existing?: MeasurementEntry }
   | { kind: "photo"; existing?: PhotoEntry }
   | { kind: "win"; existing?: WinEntry }
-  | { kind: "activity"; existing?: ActivityEntry }
+  | { kind: "activity"; existing?: ActivityEntry; c25kDraft?: boolean }
   | { kind: "vitals"; existing?: VitalsEntry };

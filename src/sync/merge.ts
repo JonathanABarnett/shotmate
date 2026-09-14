@@ -1,4 +1,5 @@
-import type { AppData, EffectEntry, Severity } from "../types";
+import type { ActivityEntry, AppData, EffectEntry, Severity } from "../types";
+import { validC25kSession } from "../lib/c25k";
 import { FEELING_FINE } from "../lib/effects";
 
 const unionById = <T extends { id: string }>(primary: T[], secondary: T[]): T[] => {
@@ -10,6 +11,20 @@ const unionByDay = <T extends { day: number }>(primary: T[], secondary: T[]): T[
   const seen = new Set(primary.map((x) => x.day));
   return [...primary, ...secondary.filter((x) => !seen.has(x.day))];
 };
+
+/** Older account copies may lack C25K notes; explicit annotations or removals stay authoritative. */
+function mergeActivities(primary: ActivityEntry[], secondary: ActivityEntry[]): ActivityEntry[] {
+  const localById = new Map(secondary.map((entry) => [entry.id, entry]));
+  const accountEntries = primary.map((entry) => {
+    if (entry.c25k !== undefined) return entry;
+    const localSession = localById.get(entry.id)?.c25k;
+    if (localSession === undefined) return entry;
+    const candidate = { ...entry, c25k: localSession };
+    // A changed activity type or shorter duration can make an older annotation incompatible.
+    return localSession === null || validC25kSession(candidate) ? candidate : entry;
+  });
+  return unionById(accountEntries, secondary);
+}
 
 /** Daily summaries share a calendar-day identity; timed symptoms still share only an entry id. */
 function mergeEffects(primary: EffectEntry[], secondary: EffectEntry[]): EffectEntry[] {
@@ -61,7 +76,7 @@ export function mergeSnapshots(remote: AppData, local: AppData): AppData {
     effects: mergeEffects(remote.effects, contribute ? local.effects : []),
     measures: pick(remote.measures, local.measures),
     wins: pick(remote.wins, local.wins),
-    activities: pick(remote.activities, local.activities),
+    activities: contribute ? mergeActivities(remote.activities, local.activities) : remote.activities,
     vitals: pick(remote.vitals, local.vitals),
     intake: pickDays(remote.intake, local.intake),
     checkins: pickDays(remote.checkins, local.checkins),

@@ -42,7 +42,7 @@ export default function SheetRouter({ sheet, onClose, onOpen, onDone }: Props) {
     case "win":
       return <LogWinSheet onClose={onClose} onDone={onDone} existing={sheet.existing} />;
     case "activity":
-      return <LogActivitySheet onClose={onClose} onDone={onDone} existing={sheet.existing} />;
+      return <LogActivitySheet onClose={onClose} onDone={onDone} existing={sheet.existing} c25kDraft={sheet.c25kDraft} />;
     case "vitals":
       return <LogVitalsSheet onClose={onClose} onDone={onDone} existing={sheet.existing} />;
   }

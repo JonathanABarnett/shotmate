@@ -1,0 +1,27 @@
+.c25k-card { border-color: var(--brand); }
+.c25k-week { flex-shrink: 0; color: var(--brand); font-weight: 800; font-size: 14px; }
+.c25k-focus-label { margin-top: 18px; color: var(--ink-2); font-size: 12px; font-weight: 700; }
+.c25k-focus { margin: 4px 0 10px; font-size: 22px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.c25k-intro { color: var(--ink-2); line-height: 1.65; font-size: 14px; }
+.c25k-session-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 18px 0 8px; }
+.c25k-session { display: flex; flex-direction: column; gap: 6px; padding: 12px 6px; border: 1px solid var(--hairline); border-radius: 12px; text-align: center; }
+.c25k-session strong { font-size: 12px; }
+.c25k-session span { font-size: 11px; color: var(--ink-2); }
+.c25k-session.done { border-color: var(--brand); background: var(--brand-soft); }
+.c25k-session.attempted { border-style: dashed; border-color: var(--brand); }
+.c25k-evidence { font-size: 13px; line-height: 1.6; }
+.c25k-history { margin-top: 14px; font-size: 13px; }
+.c25k-history summary { color: var(--brand); font-weight: 700; cursor: pointer; min-height: 32px; }
+.c25k-history ul { padding-left: 18px; }
+.c25k-history .link-btn { min-height: 44px; text-align: left; line-height: 1.6; }
+.c25k-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.c25k-actions .link-btn { min-height: 44px; }
+.c25k-settings { display: grid; gap: 14px; border-top: 1px solid var(--hairline); margin-top: 16px; padding-top: 16px; }
+.c25k-settings label { display: grid; gap: 7px; font-size: 13px; font-weight: 700; }
+.c25k-log-fields { padding: 16px; margin: 16px 0; border: 1px solid var(--hairline); border-radius: 16px; }
+.c25k-log-toggle { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 12px 0; font-weight: 700; font-size: 14px; }
+.c25k-log-toggle input { width: 18px; height: 18px; accent-color: var(--brand); }
+.c25k-log-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.c25k-log-outcomes { display: flex; flex-wrap: wrap; gap: 8px; }
+.c25k-log-outcomes .chip { min-height: 44px; }
+.c25k-log-error { color: var(--danger, #c33757); font-size: 13px; line-height: 1.5; }

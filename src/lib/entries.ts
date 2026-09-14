@@ -1,5 +1,6 @@
 import type { AppData, DailyLogEntry, Entry, Unit } from "../types";
 import { activityTypeInfo, fmtDistance } from "./activity";
+import { validC25kSession } from "./c25k";
 import { dayEnergy, dayFoodNoise, dayHunger } from "./checkin";
 import { fmtDayFull, startOfDay } from "./dates";
 import { isFeelingFine, severityMeta } from "./effects";
@@ -92,12 +93,18 @@ export function entrySummary(entry: Entry, unit: Unit): EntrySummary {
     case "activity": {
       const { type, minutes, distanceMi, note, imported } = entry.item;
       const info = activityTypeInfo(type);
+      const c25k = validC25kSession(entry.item);
       const details = [
         `${minutes} min`,
         ...(distanceMi != null ? [fmtDistance(distanceMi, unit)] : []),
+        ...(c25k?.session != null ? [`session ${c25k.session}`] : []),
+        ...(c25k ? [c25k.outcome === "completed" ? "as planned" : "adapted"] : []),
+        ...(c25k?.longestRunMinutes != null ? [`longest run ${c25k.longestRunMinutes} min`] : []),
+        ...(c25k?.felt != null ? [`felt ${c25k.felt}/5`] : []),
+        ...(typeof c25k?.intervals === "string" && c25k.intervals.trim() ? [c25k.intervals.trim()] : []),
         ...(imported ? ["from MapMyRun"] : []),
       ].join(" · ");
-      return { title: `${info.label} ${info.emoji}`, sub: note ? `${details} — ${note}` : details };
+      return { title: `${info.label} ${info.emoji}${c25k ? ` · C25K week ${c25k.week}` : ""}`, sub: note ? `${details} — ${note}` : details };
     }
     case "vitals": {
       const parts = vitalsSummaryParts(entry.item.values);

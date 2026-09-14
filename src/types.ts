@@ -64,6 +64,17 @@ export interface WinEntry {
 
 export type ActivityType = "run" | "walk" | "ride" | "strength" | "other";
 
+/** C25K context is entered by the user, never inferred from workout duration. */
+export interface C25kSession {
+  week: number;
+  session?: number;
+  outcome: "completed" | "adapted";
+  /** Longest continuous running interval, explicitly recorded. */
+  longestRunMinutes?: number;
+  felt?: Scale5;
+  intervals?: string;
+}
+
 export interface ActivityEntry {
   id: string;
   ts: number;
@@ -74,6 +85,8 @@ export interface ActivityEntry {
   note?: string;
   /** set when the entry came from a MapMyRun CSV import */
   imported?: boolean;
+  /** null records an explicit removal; undefined also supports older snapshots. */
+  c25k?: C25kSession | null;
 }
 
 export type VitalKey = "systolic" | "diastolic" | "restingHr" | "a1c" | "fastingGlucose" | "ldl" | "hdl" | "triglycerides";
@@ -134,7 +147,7 @@ export type ThemePref = "auto" | "light" | "dark";
 export type CrewStyle = "quiet" | "balanced" | "lively";
 
 /** Optional Home cards the user can hide in Settings → Appearance. */
-export type HomeCardKey = "checkin" | "cycle" | "intake" | "goal" | "photos" | "crew";
+export type HomeCardKey = "checkin" | "cycle" | "intake" | "goal" | "photos" | "crew" | "c25k" | "recap";
 
 export type BodyType = "neutral" | "slim" | "broad" | "curvy";
 
@@ -172,6 +185,10 @@ export interface Settings {
   /** Personal context for the fictional cast; this does not change medical records. */
   crewStartLabel?: string;
   crewC25k?: boolean;
+  /** Current program position is chosen manually; repeats and pauses do not reset it. */
+  c25kWeek?: number;
+  c25kStatus?: "active" | "paused" | "complete";
+  c25kFocus?: string;
   proteinGoalG?: number;
   waterGoalFlOz?: number;
   /** daily calorie budget, e.g. from Lose It — display only */

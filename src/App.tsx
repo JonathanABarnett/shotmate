@@ -106,6 +106,7 @@ export default function App() {
               installPrompt={installPrompt}
               onLogShot={() => setSheet({ kind: "shot" })}
               onLogDaily={(day) => setSheet({ kind: "daily", day })}
+              onLogActivity={() => setSheet({ kind: "activity", c25kDraft: true })}
               onSeeTrends={openTrends}
               onSeeHistory={() => goTo("history")}
               sync={sync}

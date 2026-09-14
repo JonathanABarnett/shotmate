@@ -146,9 +146,10 @@ function sampleActivities(firstShot: number): AppData["activities"] {
     walk(56, 40, 2.0),
     run(60, 25, 2.1),
     walk(63, 45, 2.2),
-    run(67, 28, 2.4),
+    { ...run(67, 28, 2.4), c25k: { week: 4, session: 3, outcome: "completed", longestRunMinutes: 5, felt: 3 } },
     walk(70, 40, 2.1),
-    run(74, 30, 2.7),
+    { ...run(74, 30, 2.7), c25k: { week: 5, session: 1, outcome: "completed", longestRunMinutes: 5, felt: 4 } },
+    { ...run(77, 31, 2.5), note: "Sample C25K log: repeated a session and kept the notes.", c25k: { week: 5, session: 2, outcome: "adapted", longestRunMinutes: 8, felt: 2, intervals: "8 min running, walking, then a shorter running interval" } },
   ];
 }
 

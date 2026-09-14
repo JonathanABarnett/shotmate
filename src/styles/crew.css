@@ -15,3 +15,23 @@
 .crew-source .link-btn { margin-top: 6px; min-height: 36px; }
 .crew-item-gentle .crew-text { color: var(--ink-2); }
 @media (max-width: 360px) { .crew-choice { padding: 4px 6px; } .crew-cast-name { gap: 4px; } }
+
+.crew-encouragement { margin-top: 18px; padding: 16px; background: var(--surface-2); border: 1px solid var(--hairline); border-radius: var(--r-md); }
+.crew-encouragement-heading { font-weight: 800; font-size: 13px; color: var(--ink); }
+.crew-encouragement-intro { font-size: 12px; line-height: 1.6; color: var(--ink-2); margin: 6px 0 12px; }
+.crew-request-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
+.crew-request { min-height: 44px; display: inline-flex; flex: 1 1 130px; align-items: center; justify-content: center; gap: 5px; padding: 9px 10px; border: 1px solid var(--hairline-strong); border-radius: 13px; color: var(--ink-2); background: var(--surface); font-size: 12px; font-weight: 700; }
+.crew-request.active { color: var(--brand); background: var(--brand-soft); border-color: var(--brand); }
+.crew-request:disabled { opacity: .45; cursor: default; }
+.crew-answer { padding: 14px 0 0; }
+.crew-answer-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 12px; }
+.crew-answer-meta > span:last-child { color: var(--ink-3); font-size: 10px; }
+.crew-answer-context { font-size: 11px; line-height: 1.6; color: var(--ink-2); margin: 12px 0 0; overflow-wrap: anywhere; }
+.crew-answer-text { font-size: 13px; line-height: 1.8; font-weight: 600; color: var(--ink); margin: 10px 0 0; overflow-wrap: anywhere; }
+.crew-answer-gentle .crew-answer-text { font-weight: 500; }
+.crew-progress-fact { font-size: 16px; font-weight: 800; line-height: 1.5; margin-top: 14px; color: var(--brand); overflow-wrap: anywhere; }
+.crew-answer-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px 10px; margin-top: 8px; }
+.crew-answer-actions .link-btn { min-height: 44px; font-size: 11px; }
+.crew-encouragement-source { background: var(--surface); overflow-wrap: anywhere; }
+.crew-encouragement-source p { margin: 0; }
+@media (max-width: 360px) { .crew-encouragement { padding: 12px; } .crew-request { flex-basis: 100%; } }

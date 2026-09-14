@@ -6,12 +6,10 @@ import { crossedMilestone, type Milestone } from "../../lib/milestones";
 import { crossedTapeMilestone } from "../../lib/tapeMilestones";
 import { topNudge } from "../../lib/nudges";
 import { monthStory } from "../../lib/story";
-import { dismissRecap, weeklyRecap } from "../../lib/weeklyRecap";
 import { markWinSuggestionHandled, suggestedWin } from "../../lib/winSuggestions";
 import { useStore } from "../../store/StoreProvider";
 import CelebrationCard from "./CelebrationCard";
 import StoryCard from "./StoryCard";
-import RecapCard from "./RecapCard";
 import WinSuggestCard from "./WinSuggestCard";
 import NudgeHost from "./NudgeHost";
 
@@ -25,7 +23,7 @@ interface Props {
 }
 
 /**
- * One spotlight at a time: celebration, then story, then the Sunday letter, then a win suggestion, then a nudge —
+ * One spotlight at a time: celebration, then story, then a win suggestion, then a nudge —
  * except a vial about to expire, which outranks everything but a celebration.
  */
 export default function HomeSpotlight({ data, sync, showToast, onOpenSettings, onLogMeasure, onLogPhoto }: Props) {
@@ -73,19 +71,6 @@ export default function HomeSpotlight({ data, sync, showToast, onOpenSettings, o
         onDone={() => {
           markSeen();
           showToast("Onward 💜");
-        }}
-      />
-    );
-  }
-
-  const recap = weeklyRecap(data);
-  if (recap) {
-    return (
-      <RecapCard
-        recap={recap}
-        onDismiss={() => {
-          dismissRecap(recap.key);
-          refresh();
         }}
       />
     );

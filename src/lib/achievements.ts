@@ -1,5 +1,6 @@
 import type { AppData, Unit } from "../types";
 import { fmtDistance, weekStart } from "./activity";
+import { c25kSessions } from "./c25k";
 import { bestDayRun, DAY, dayStreak, HOUR, startOfDay } from "./dates";
 import { isFeelingFine } from "./effects";
 import { caloriesOnly, proteinGoal, waterGoalFlOz } from "./intake";
@@ -144,6 +145,7 @@ export function achievements(data: AppData, now = Date.now()): Achievement[] {
   const kcalDays = data.intake.filter((i) => (i.kcal ?? 0) > 0).length;
   const runs = data.activities.filter((a) => a.type === "run");
   const longestRunMin = Math.max(0, ...runs.map((r) => r.minutes));
+  const continuousRunMin = Math.max(0, ...c25kSessions(data, now).map((activity) => activity.c25k!.longestRunMinutes ?? 0));
   const longestRunMi = Math.max(0, ...runs.map((r) => r.distanceMi ?? 0));
   const typesUsed = new Set(data.activities.map((a) => a.type)).size;
   const dayMinutes = new Map<number, number>();
@@ -215,6 +217,8 @@ export function achievements(data: AppData, now = Date.now()): Achievement[] {
     make("mi-250", "🛤️", "The long road", `${fmtDistance(250, unit)} of logged movement, all told`, totalMiles, 250),
     make("run-1", "💨", "Runner now", "First run logged", runs.length, 1),
     make("run-20", "⏱️", "Twenty-minute session", "A run session of 20+ minutes logged", longestRunMin, 20),
+    make("c25k-run-10", "👟", "Ten minutes running", "Explicitly logged a continuous running interval of 10+ minutes", continuousRunMin, 10),
+    make("c25k-run-20", "🌟", "Twenty minutes running", "Explicitly logged a continuous running interval of 20+ minutes", continuousRunMin, 20),
     make("run-5k", "🏁", "The full 5K", `One run covering ${fmtDistance(3.1, unit)}`, longestRunMi, 3.1),
     make("cross-3", "🤸", "Mix it up", "Three different activity types logged", typesUsed, 3),
     make("protein-7", "🥩", "Protein week", "Hit your protein goal 7 days", proteinDaysHit(data), 7),

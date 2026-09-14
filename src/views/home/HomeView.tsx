@@ -16,6 +16,8 @@ import RecentActivity from "./RecentActivity";
 import PhotosCard from "../trends/PhotosCard";
 import type { TrendPanelKey } from "../trends/TrendsView";
 import CrewCard from "./CrewCard";
+import C25kCard from "./C25kCard";
+import RecapCard from "./RecapCard";
 
 interface Props {
   installPrompt: InstallPrompt;
@@ -23,6 +25,7 @@ interface Props {
   showToast: (message: string) => void;
   onLogShot: () => void;
   onLogDaily: (day?: number) => void;
+  onLogActivity: () => void;
   onLogMeasure: () => void;
   onLogCalories: () => void;
   onAddPhoto: () => void;
@@ -32,7 +35,7 @@ interface Props {
   onEdit: (entry: Entry) => void;
 }
 
-export default function HomeView({ installPrompt, sync, showToast, onLogShot, onLogDaily, onLogMeasure, onLogCalories, onAddPhoto, onSeeTrends, onSeeHistory, onOpenSettings, onEdit }: Props) {
+export default function HomeView({ installPrompt, sync, showToast, onLogShot, onLogDaily, onLogActivity, onLogMeasure, onLogCalories, onAddPhoto, onSeeTrends, onSeeHistory, onOpenSettings, onEdit }: Props) {
   const { data } = useStore();
   const hidden = new Set(data.settings.hiddenHomeCards ?? []);
   return (
@@ -47,11 +50,13 @@ export default function HomeView({ installPrompt, sync, showToast, onLogShot, on
       <StatTilesRow data={data} />
       <HomeSpotlight data={data} sync={sync} showToast={showToast} onOpenSettings={onOpenSettings} onLogMeasure={onLogMeasure} onLogPhoto={onAddPhoto} />
       {!hidden.has("checkin") && <CheckinCard data={data} onOpen={onLogDaily} />}
+      {!hidden.has("c25k") && data.settings.crewC25k !== false && <C25kCard data={data} onLogActivity={onLogActivity} onEdit={onEdit} />}
+      {!hidden.has("crew") && <CrewCard data={data} onOpenDaily={onLogDaily} onEdit={onEdit} onSeeTrends={onSeeTrends} />}
+      {!hidden.has("recap") && <RecapCard data={data} onEdit={onEdit} onOpenDaily={onLogDaily} />}
       {!hidden.has("cycle") && <CycleReviewCard data={data} />}
       <SupplyCard data={data} />
       {!hidden.has("intake") && <IntakeCard data={data} onLogCalories={onLogCalories} />}
       {!hidden.has("photos") && <PhotosCard data={data} onAddPhoto={onAddPhoto} onEditPhoto={(p) => onEdit({ kind: "photo", item: p })} />}
-      {!hidden.has("crew") && <CrewCard data={data} onOpenDaily={onLogDaily} onEdit={onEdit} onSeeTrends={onSeeTrends} />}
       <WeightTrendCard data={data} onSeeTrends={() => onSeeTrends()} />
       {!hidden.has("goal") && <GoalCard data={data} onOpenSettings={onOpenSettings} />}
       <RecentActivity data={data} onEdit={onEdit} onSeeAll={onSeeHistory} />
