@@ -5,26 +5,30 @@ import InsightCard from "../../../components/InsightCard";
 import { absWeight, signedWeight } from "../../../lib/format";
 
 export function CreepCard({ creep }: { creep: CreepInsight }) {
-  const filled = creep.buckets.filter((b) => b.n > 0);
+  const showKcal = creep.buckets.some((b) => b.kcal != null);
+  const filled = creep.buckets.filter((b) => b.n > 0 || b.kcal != null);
+  const rowClass = `mood-row ${showKcal ? "cols-4" : ""}`;
   return (
     <InsightCard
       emoji="🍽️"
-      title="Hunger & energy across your cycle"
-      sub="Average check-in by day since your shot (1 = none, 5 = ravenous / great)"
+      title={showKcal ? "Hunger, energy & fuel across your cycle" : "Hunger & energy across your cycle"}
+      sub={`Average check-in by day since your shot (1 = none, 5 = ravenous / great)${showKcal ? " · calories on logged days" : ""}`}
       tone={creep.rising ? "note" : "info"}
-      headline={creep.energyNote ? `${creep.summary} ${creep.energyNote}` : creep.summary}
+      headline={[creep.summary, creep.energyNote, creep.fuelNote].filter(Boolean).join(" ")}
     >
       <div className="mood-table">
-        <div className="mood-row">
+        <div className={rowClass}>
           <span className="mood-head">Day</span>
           <span className="mood-head">🍽️ hunger</span>
           <span className="mood-head">⚡ energy</span>
+          {showKcal && <span className="mood-head">🔥 kcal</span>}
         </div>
         {filled.map((b) => (
-          <div className="mood-row" key={b.offsetDays}>
+          <div className={rowClass} key={b.offsetDays}>
             <span className="freq-name">{b.label}</span>
             <span className="mood-val">{b.hunger != null ? b.hunger.toFixed(1) : "—"}</span>
             <span className="mood-val">{b.energy != null ? b.energy.toFixed(1) : "—"}</span>
+            {showKcal && <span className="mood-val">{b.kcal ?? "—"}</span>}
           </div>
         ))}
       </div>

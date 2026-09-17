@@ -13,14 +13,20 @@ import {
   movementHabit,
   paceShift,
   shotDayBump,
+  shotWeeks,
   siteRotationHealth,
   sleepInsight,
   tapeVsScale,
   trendVsToday,
+  weekdayPattern,
+  weeklyFeel,
   weekOverWeek,
 } from "../../lib/insights";
 import { FuelCard, OutlookCard, PaceCard, TapeCard, TrendCard, WaterWeightCard } from "./insights/weightInsights";
 import WeekOverWeekCard from "./insights/WeekOverWeekCard";
+import ShotWeeksCard from "./insights/ShotWeeksCard";
+import WeeklyFeelCard from "./insights/WeeklyFeelCard";
+import WeekdayCard from "./insights/WeekdayCard";
 import { ActivityPaceCard, AdherenceCard, CreepCard, MovementCard, SleepCard, TimeOfDayCard } from "./insights/habitInsights";
 import { DoseStepsCard, SitesCard } from "./insights/shotInsights";
 import AchievementsCard from "./insights/AchievementsCard";
@@ -63,7 +69,10 @@ function LockedList({ items }: { items: Locked[] }) {
 export default function InsightsPanel({ data }: { data: AppData }) {
   const now = useNow();
   const unit = data.settings.unit;
-  const creep = hungerEnergyByCycleDay(data);
+  const creep = hungerEnergyByCycleDay(data, now);
+  const weeks = shotWeeks(data, now);
+  const feel = weeklyFeel(data, now);
+  const weekday = weekdayPattern(data, now);
   const sleep = sleepInsight(data);
   const timeOfDay = hungerByTimeOfDay(data);
   const trend = trendVsToday(data);
@@ -88,6 +97,9 @@ export default function InsightsPanel({ data }: { data: AppData }) {
     ...(pace ? [] : [{ title: "Pace & plateau check", needs: "3+ weeks of weigh-ins" }]),
     ...(trend ? [] : [{ title: "The trend vs. today", needs: "weigh-ins spread across two straight weeks" }]),
     ...(week ? [] : [{ title: "Week over week", needs: "three weeks of weigh-ins, or any logged activity" }]),
+    ...(weeks ? [] : [{ title: "Your shot weeks", needs: "two shot cycles with 3+ weigh-ins each" }]),
+    ...(feel ? [] : [{ title: "How you felt, week by week", needs: "daily check-ins across two shot cycles" }]),
+    ...(weekday ? [] : [{ title: "Weekday pattern", needs: "about a month of near-daily weigh-ins" }]),
     ...(fuel ? [] : [{ title: "Fuel vs. pace", needs: "10+ days of calories — type them in or import a Lose It CSV" }]),
     ...(tape ? [] : [{ title: "Tape vs. scale", needs: "two tape check-ins 2+ weeks apart" }]),
     ...(outlook ? [] : [{ title: "Milestones & outlook", needs: "a starting weight and a weigh-in below it" }]),
@@ -107,9 +119,12 @@ export default function InsightsPanel({ data }: { data: AppData }) {
       {outlook && <OutlookCard outlook={outlook} unit={unit} goalLbs={data.settings.goalLbs} />}
       {trend && <TrendCard trend={trend} unit={unit} />}
       {week && <WeekOverWeekCard week={week} unit={unit} />}
+      {weeks && <ShotWeeksCard insight={weeks} unit={unit} />}
+      {weekday && <WeekdayCard pattern={weekday} unit={unit} />}
       {fuel && <FuelCard fuel={fuel} unit={unit} />}
       {pace && <PaceCard pace={pace} unit={unit} />}
       {creep && <CreepCard creep={creep} />}
+      {feel && <WeeklyFeelCard feel={feel} />}
       {sleep && <SleepCard sleep={sleep} />}
       {timeOfDay && <TimeOfDayCard timeOfDay={timeOfDay} />}
       {tape && <TapeCard tape={tape} unit={unit} />}

@@ -744,6 +744,15 @@
   border-bottom: 1px solid var(--hairline);
 }
 
+.mood-row.cols-4 {
+  grid-template-columns: 1fr 62px 62px 62px;
+}
+
+.mood-row .freq-name small {
+  font-weight: 600;
+  font-size: 11px;
+}
+
 .mood-row:last-of-type {
   border-bottom: none;
 }
