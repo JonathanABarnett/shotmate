@@ -27,7 +27,7 @@ export default function LogActivitySheet({ onClose, onDone, existing, c25kDraft 
   const [ts, setTs] = useState(existing?.ts ?? Date.now());
   const [note, setNote] = useState(existing?.note ?? "");
   const [isC25k, setIsC25k] = useState(Boolean(recordedC25k) || c25kDraft);
-  const [week, setWeek] = useState(typeof recordedC25k?.week === 'number' ? recordedC25k.week : currentC25kWeek(data.settings));
+  const [week, setWeek] = useState(typeof recordedC25k?.week === 'number' ? recordedC25k.week : currentC25kWeek(data.settings, data.activities));
   const [session, setSession] = useState<number | undefined>(typeof recordedC25k?.session === 'number' ? recordedC25k.session : undefined);
   const [outcome, setOutcome] = useState<C25kSession['outcome'] | ''>(recordedC25k?.outcome === 'completed' || recordedC25k?.outcome === 'adapted' ? recordedC25k.outcome : '');
   const [longest, setLongest] = useState(recordedC25k?.longestRunMinutes != null ? String(recordedC25k.longestRunMinutes) : '');

@@ -37,6 +37,16 @@ test("advanced, paused, completed and disabled program contexts never retain the
   assert.doesNotMatch(allText(data), /C25K|[Ww]eek 5|20-minute run/);
 });
 
+test("encouragement follows the latest C25K session when there is no manual week override", () => {
+  const data = emptyData();
+  data.activities = [
+    { id: 'week-five', ts: at(10), type: 'run', minutes: 30, c25k: { week: 5, session: 3, outcome: 'completed' } },
+    { id: 'week-six', ts: at(13), type: 'run', minutes: 30, c25k: { week: 6, session: 1, outcome: 'completed' } },
+  ];
+  assert.match(allText(data), /[Ww]eek 6/);
+  assert.doesNotMatch(allText(data), /[Ww]eek 5|20-minute run|sticking point before/);
+});
+
 test("a custom program focus replaces the default hurdle copy", () => {
   const data = emptyData();
   data.settings.c25kFocus = "three comfortable intervals";

@@ -29,6 +29,69 @@ test('ordinary workouts never imply program progress or continuous running', () 
   assert.equal(c25kWeekSummary(data, now).longestRunMinutes, undefined);
 });
 
+test('the chapter and default focus follow a logged week six day one without a separate settings change', () => {
+  const data = emptyData();
+  data.activities = [
+    { ...activity('week-five', tagged(3)), ts: now - 86400000 },
+    activity('week-six', { week: 6, session: 1, outcome: 'completed' }),
+  ];
+  const summary = c25kWeekSummary(data, now);
+  assert.equal(summary.week, 6);
+  assert.deepEqual(summary.sessions.map((entry) => entry.id), ['week-six']);
+  assert.deepEqual([...summary.completed], [1]);
+  assert.equal(currentC25kWeek(data.settings, data.activities, now), 6);
+  assert.equal(c25kFocus(data.settings, data.activities, now), 'Your next session');
+  assert.equal(c25kWeekSummary(data, now + 90 * 86400000).week, 6);
+  assert.equal(data.settings.c25kWeek, undefined);
+});
+
+test('automatic place uses session dates, including repeats, rather than the highest week or insertion order', () => {
+  const data = emptyData();
+  data.activities = [
+    activity('latest-repeat', { week: 6, session: 1, outcome: 'adapted' }),
+    { ...activity('earlier-week-seven', { week: 7, session: 1, outcome: 'completed' }), ts: now - 86400000 },
+    { ...activity('backfilled-week-five', tagged(3)), ts: now - 2 * 86400000 },
+    { ...activity('ordinary'), ts: now },
+  ];
+  const summary = c25kWeekSummary(data, now);
+  assert.equal(summary.week, 6);
+  assert.deepEqual([...summary.attempted], [1]);
+  assert.equal(summary.completed.size, 0);
+});
+
+test('manual place takes precedence until the user returns to following logged sessions', () => {
+  const data = emptyData();
+  data.settings.c25kWeek = 5;
+  data.activities = [activity('week-six', { week: 6, session: 1, outcome: 'completed' })];
+  assert.equal(c25kWeekSummary(data, now).week, 5);
+  data.settings.c25kWeek = undefined;
+  assert.equal(c25kWeekSummary(data, now).week, 6);
+});
+
+test('future, invalid, and removed annotations never choose the current week', () => {
+  const data = emptyData();
+  data.activities = [
+    { ...activity('future', { week: 8, outcome: 'completed' }), ts: now + 1000 },
+    activity('invalid', { week: 7, outcome: 'completed', longestRunMinutes: 100 }),
+    activity('removed', { week: 6, outcome: 'completed' }),
+    activity('removed', null),
+  ];
+  assert.equal(c25kWeekSummary(data, now).week, 5);
+});
+
+test('correcting or deleting the latest session recalculates the chapter', () => {
+  const data = emptyData();
+  data.activities = [
+    { ...activity('earlier', tagged(3)), ts: now - 86400000 },
+    activity('latest', { week: 7, session: 1, outcome: 'completed' }),
+  ];
+  assert.equal(c25kWeekSummary(data, now).week, 7);
+  data.activities[1].c25k!.week = 6;
+  assert.equal(c25kWeekSummary(data, now).week, 6);
+  data.activities.pop();
+  assert.equal(c25kWeekSummary(data, now).week, 5);
+});
+
 test('repeats and adapted sessions remain recorded without duplicate completion credit', () => {
   const data = emptyData();
   data.activities = [activity('first', tagged(1)), activity('repeat', tagged(1)), activity('adapted', tagged(2, 'adapted')), activity('unspecified', tagged())];

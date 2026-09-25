@@ -14,10 +14,11 @@ export default function C25kCard({ data, onLogActivity, onEdit }: {
   const now = useNow();
   const summary = c25kWeekSummary(data, now);
   const status = data.settings.c25kStatus ?? "active";
-  const focus = c25kFocus(data.settings);
+  const focus = c25kFocus(data.settings, data.activities, now);
+  const manualWeek = Number.isInteger(data.settings.c25kWeek) && data.settings.c25kWeek! >= 1 && data.settings.c25kWeek! <= MAX_C25K_WEEK;
   const [editing, setEditing] = useState(false);
   const patch = (value: Partial<Settings>) => dispatch({ type: "updateSettings", patch: value });
-  const setWeek = (week: number) => patch({ c25kWeek: week, c25kFocus: undefined });
+  const setWeek = (week: number | undefined) => patch({ c25kWeek: week, c25kFocus: undefined });
 
   return (
     <section className="card c25k-card">
@@ -30,7 +31,8 @@ export default function C25kCard({ data, onLogActivity, onEdit }: {
         : <><div className="c25k-focus-label">On your mind</div><p className="c25k-focus">{focus}</p>
           <p className="c25k-intro">{summary.week === 5
             ? "Week five has felt daunting before. This time, you have a place to keep the whole story: attempts, repeats, and the moments you're proud of."
-            : "Keep your place here as you follow your program. You choose when to repeat a session or move to another week."}</p></>}
+            : "Keep the whole story here: sessions, repeats, and the moments you're proud of."}</p></>}
+      <p className="field-hint">{manualWeek ? "Showing the week you chose in Set my place." : "Your week follows your latest logged C25K session."}</p>
       <div className="c25k-session-row" aria-label={`Recorded sessions for week ${summary.week}`}>
         {[1, 2, 3].map((session) => <div key={session} className={`c25k-session${summary.completed.has(session) ? ' done' : summary.attempted.has(session) ? ' attempted' : ''}`}>
           <strong>Session {session}</strong><span>{summary.completed.has(session) ? '✓ As planned' : summary.attempted.has(session) ? 'Adapted & logged' : 'Not recorded'}</span>
@@ -46,7 +48,8 @@ export default function C25kCard({ data, onLogActivity, onEdit }: {
       <div className="c25k-actions"><button className="btn btn-primary" onClick={onLogActivity}>Log a C25K session</button>
         <button className="link-btn" aria-expanded={editing} onClick={() => setEditing(!editing)}>Set my place</button></div>
       {editing && <div className="c25k-settings">
-        <label>Current week<select className="input" value={summary.week} onChange={(event) => setWeek(Number(event.target.value))}>
+        <label>Current week<select className="input" value={manualWeek ? summary.week : ''} onChange={(event) => setWeek(event.target.value ? Number(event.target.value) : undefined)}>
+          <option value="">Follow latest C25K session</option>
           {Array.from({ length: MAX_C25K_WEEK }, (_, index) => <option key={index + 1} value={index + 1}>Week {index + 1}</option>)}
         </select></label>
         <label>Where I am<select className="input" value={status} onChange={(event) => patch({ c25kStatus: event.target.value as Settings['c25kStatus'] })}>
@@ -54,7 +57,7 @@ export default function C25kCard({ data, onLogActivity, onEdit }: {
         </select></label>
         <label>What I'm working toward<input className="input" maxLength={120} value={data.settings.c25kFocus ?? ''} placeholder={focus}
           onChange={(event) => patch({ c25kFocus: event.target.value || undefined })} /></label>
-        <p className="field-hint">Changing your place leaves your past sessions intact. The calendar never moves you forward automatically.</p>
+        <p className="field-hint">Follow your latest logged session, or choose a week to keep it here until you change it. Your history stays intact, and the calendar never moves you forward.</p>
       </div>}
     </section>
   );

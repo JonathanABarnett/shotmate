@@ -2,14 +2,15 @@ import type { ActivityEntry, AppData, C25kSession, Settings } from "../types";
 
 export const MAX_C25K_WEEK = 20;
 
-export function currentC25kWeek(settings: Pick<Settings, "c25kWeek">): number {
-  return Number.isInteger(settings.c25kWeek) && settings.c25kWeek! >= 1 && settings.c25kWeek! <= MAX_C25K_WEEK
-    ? settings.c25kWeek! : 5;
+/** A manual choice wins; otherwise follow the latest dated C25K log, never elapsed time. */
+export function currentC25kWeek(settings: Pick<Settings, "c25kWeek">, activities: ActivityEntry[] = [], now = Date.now()): number {
+  if (Number.isInteger(settings.c25kWeek) && settings.c25kWeek! >= 1 && settings.c25kWeek! <= MAX_C25K_WEEK) return settings.c25kWeek!;
+  return c25kSessions({ activities }, now)[0]?.c25k!.week ?? 5;
 }
 
-export function c25kFocus(settings: Pick<Settings, "c25kWeek" | "c25kFocus" | "c25kStatus">): string {
+export function c25kFocus(settings: Pick<Settings, "c25kWeek" | "c25kFocus" | "c25kStatus">, activities: ActivityEntry[] = [], now = Date.now()): string {
   if (settings.c25kFocus?.trim()) return settings.c25kFocus.trim();
-  return currentC25kWeek(settings) === 5 && (settings.c25kStatus ?? "active") === "active" ? "20-minute run" : "Your next session";
+  return currentC25kWeek(settings, activities, now) === 5 && (settings.c25kStatus ?? "active") === "active" ? "20-minute run" : "Your next session";
 }
 
 /** Validate only the user's session notes; ordinary run duration is not a continuous-running claim. */
@@ -32,7 +33,7 @@ export function c25kSessions(data: Pick<AppData, "activities">, now = Date.now()
 }
 
 export function c25kWeekSummary(data: Pick<AppData, "activities" | "settings">, now = Date.now()) {
-  const week = currentC25kWeek(data.settings);
+  const week = currentC25kWeek(data.settings, data.activities, now);
   const sessions = c25kSessions(data, now).filter((activity) => activity.c25k!.week === week);
   const completed = new Set(sessions.filter((activity) => activity.c25k!.outcome === "completed").map((activity) => activity.c25k!.session).filter((session): session is number => session != null));
   const attempted = new Set(sessions.map((activity) => activity.c25k!.session).filter((session): session is number => session != null));

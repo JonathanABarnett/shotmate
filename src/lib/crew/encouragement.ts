@@ -132,8 +132,8 @@ function programContext(data: AppData, mode: Exclude<EncouragementMode, "progres
       ? ["You've marked C25K complete. That deserves a proper moment!", "C25K is marked complete in your plan. Please allow your cheering section to react.", "Your plan says C25K complete. We can enjoy that without immediately inventing the next goal."]
       : ["You've marked C25K complete. There's room to simply take that in.", "A completed chapter doesn't need an immediate sequel.", "C25K is marked complete. You can decide what comes next in your own time."],
   };
-  const week = currentC25kWeek(settings);
-  const focus = c25kFocus(settings);
+  const week = currentC25kWeek(settings, data.activities, now);
+  const focus = c25kFocus(settings, data.activities, now);
   const label = `C25K · Week ${week}${focus ? ` · ${focus}` : ""}`;
   const defaultFocus = !settings.c25kFocus?.trim() || /^20[- ]minute run$/i.test(settings.c25kFocus.trim());
   const reached = week === 5 && defaultFocus ? uniqueActivities(data, now).find((entry) => (validC25kSession(entry)?.longestRunMinutes ?? 0) >= 20) : undefined;

@@ -58,7 +58,7 @@ export default function CrewCard({ data, onOpenDaily, onEdit, onSeeTrends }: {
       <details className="crew-controls">
         <summary>Tune your crew</summary>
         <div className="crew-controls-body">
-          <p className="field-hint">Started {crewStartLabel(settings)}{crewDoesC25k(settings) ? ` · C25K ${settings.c25kStatus === "paused" ? "paused" : settings.c25kStatus === "complete" ? "complete" : `week ${currentC25kWeek(settings)}`}` : ""}. Your logs give the crew the rest of the story.</p>
+          <p className="field-hint">Started {crewStartLabel(settings)}{crewDoesC25k(settings) ? ` · C25K ${settings.c25kStatus === "paused" ? "paused" : settings.c25kStatus === "complete" ? "complete" : `week ${currentC25kWeek(settings, data.activities, now)}`}` : ""}. Your logs give the crew the rest of the story.</p>
           <div className="chip-row" role="group" aria-label="Crew activity level">
             {([['quiet', 'Quiet'], ['balanced', 'Balanced'], ['lively', 'Lively']] as [CrewStyle, string][]).map(([style, label]) => (
               <button key={style} className={`chip${(settings.crewStyle ?? 'balanced') === style ? ' active' : ''}`} aria-pressed={(settings.crewStyle ?? 'balanced') === style}

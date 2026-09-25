@@ -185,7 +185,7 @@ export interface Settings {
   /** Personal context for the fictional cast; this does not change medical records. */
   crewStartLabel?: string;
   crewC25k?: boolean;
-  /** Current program position is chosen manually; repeats and pauses do not reset it. */
+  /** Optional manual week override; otherwise follow the latest recorded C25K session. */
   c25kWeek?: number;
   c25kStatus?: "active" | "paused" | "complete";
   c25kFocus?: string;

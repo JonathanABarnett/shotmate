@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 /** Refresh scheduled local content while open and immediately when returning to the app. */
 export function useNow(intervalMs = 60_000): number {
-  const [now, setNow] = useState(Date.now);
+  const [, setNow] = useState(Date.now);
   useEffect(() => {
     const refresh = () => setNow(Date.now());
     const onVisible = () => { if (document.visibilityState === "visible") refresh(); };
@@ -13,5 +13,6 @@ export function useNow(intervalMs = 60_000): number {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [intervalMs]);
-  return now;
+  // A data update can render between ticks; include sessions saved just now.
+  return Date.now();
 }
