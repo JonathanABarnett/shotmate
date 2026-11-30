@@ -1,11 +1,12 @@
 import type { AppData, Shot } from "../types";
 import { DAY, HOUR } from "./dates";
+import { homeCardLabel, idleHomeCards } from "./homeCards";
 import { isCompoundedMed } from "./meds";
 import { sortedShots } from "./shots";
 import { BUD_WARN_DAYS } from "./supply";
 import { isPushSupported, remindersWanted } from "../sync/pushReminders";
 
-export type NudgeKey = "setup" | "bud" | "reminders" | "tape" | "photo" | "backup";
+export type NudgeKey = "setup" | "bud" | "reminders" | "idle" | "tape" | "photo" | "backup";
 
 export interface Nudge {
   key: NudgeKey;
@@ -21,10 +22,14 @@ const LATE_TOLERANCE_H = 24;
 const RECENT_GAPS = 4;
 const BACKUP_REFRESH_DAYS = 30;
 
+/** How long "not now" keeps each nudge quiet; the rest wait a month. */
+const SNOOZE_DAYS: Partial<Record<NudgeKey, number>> = { bud: 3, tape: 5, photo: 5, idle: 90 };
+const DEFAULT_SNOOZE_DAYS = 30;
+
 const snoozeStorageKey = (key: NudgeKey) => `shotmate-nudge-${key}`;
 const BACKUP_STORAGE_KEY = "shotmate-last-backup";
 
-export function snoozeNudge(key: NudgeKey, days = 30): void {
+export function snoozeNudge(key: NudgeKey, days = SNOOZE_DAYS[key] ?? DEFAULT_SNOOZE_DAYS): void {
   try {
     localStorage.setItem(snoozeStorageKey(key), String(Date.now() + days * DAY));
   } catch {
@@ -102,6 +107,23 @@ function budNudge(budTs: number | undefined, now: number): Nudge | undefined {
   return { key: "bud", emoji: "🧪", text, cta: "Update vial" };
 }
 
+const listOf = (items: string[]): string =>
+  items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+
+/** Logging cards nobody's fed in weeks — offer to clear them off Home rather than let them ask every day. */
+function idleNudge(data: AppData, now: number): Nudge | undefined {
+  if (snoozed("idle", now)) return undefined;
+  const idle = idleHomeCards(data, now);
+  if (idle.length === 0) return undefined;
+  const one = idle.length === 1;
+  return {
+    key: "idle",
+    emoji: "🧹",
+    text: `${listOf(idle.map(homeCardLabel))} ${one ? "has" : "have"} sat idle on Home for weeks. Tuck ${one ? "it" : "them"} away?`,
+    cta: "Tuck away",
+  };
+}
+
 /** The single most useful nudge right now, or nothing — never a stack of banners. */
 export function topNudge(data: AppData, signedIn: boolean, now = Date.now()): Nudge | undefined {
   if (data.sample || !data.onboarded) return undefined;
@@ -132,6 +154,9 @@ export function topNudge(data: AppData, signedIn: boolean, now = Date.now()): Nu
       cta: "Turn on",
     };
   }
+  const idle = idleNudge(data, now);
+  if (idle) return idle;
+
   const lastTape = measures.reduce((max, m) => Math.max(max, m.ts), 0);
   if (!snoozed("tape", now) && measures.length > 0 && now - lastTape >= RITUAL_GAP_DAYS * DAY) {
     return {

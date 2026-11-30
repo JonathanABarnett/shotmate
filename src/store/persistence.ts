@@ -28,6 +28,7 @@ export function withDataDefaults(data: AppData): AppData {
     measures: data.measures ?? [],
     photos: data.photos ?? [],
     wins: data.wins ?? [],
+    pastFull: data.pastFull ?? [],
     intake: data.intake ?? [],
     activities: data.activities ?? [],
     checkins: data.checkins ?? [],

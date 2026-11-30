@@ -38,6 +38,8 @@ function sheetForEntry(entry: Entry): ActiveSheet {
       return { kind: "photo", existing: entry.item };
     case "win":
       return { kind: "win", existing: entry.item };
+    case "pastFull":
+      return { kind: "pastFull", existing: entry.item };
     case "activity":
       return { kind: "activity", existing: entry.item };
     case "vitals":
@@ -124,6 +126,7 @@ export default function App() {
               initialPanel={trendsPanel}
               onAddPhoto={() => setSheet({ kind: "photo" })}
               onEditPhoto={(photo) => setSheet({ kind: "photo", existing: photo })}
+              onEditMarker={(marker) => setSheet({ kind: "tapeMarker", existing: marker })}
               showToast={showToast}
             />
           )}

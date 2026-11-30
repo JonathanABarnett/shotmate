@@ -20,6 +20,7 @@ function lastLoggedTs(data: AppData): number | undefined {
     ...data.measures.map((m) => m.ts),
     ...data.activities.map((a) => a.ts),
     ...data.wins.map((w) => w.ts),
+    ...data.pastFull.map((p) => p.ts),
     ...data.vitals.map((v) => v.ts),
     ...data.photos.map((p) => p.ts),
     ...data.checkins.map((c) => c.day),

@@ -5,6 +5,7 @@ const SUBTITLES: Record<EntryKind, string> = {
   daily: "Hunger, energy, sleep & symptoms — any day",
   shot: "Dose, injection site & time",
   weight: "A quick step on the scale",
+  pastFull: "Only on the days it happens — spot the pattern",
   calories: "The day's total, straight from Lose It",
   measure: "Chest, waist & more with a tape",
   activity: "A walk, run, ride, or workout",

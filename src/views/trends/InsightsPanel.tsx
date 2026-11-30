@@ -12,6 +12,7 @@ import {
   hungerEnergyByCycleDay,
   movementHabit,
   paceShift,
+  pastFullPattern,
   shotDayBump,
   shotWeeks,
   siteRotationHealth,
@@ -32,6 +33,7 @@ import { DoseStepsCard, SitesCard } from "./insights/shotInsights";
 import AchievementsCard from "./insights/AchievementsCard";
 import MomentsCard from "./insights/MomentsCard";
 import DailyPatternsCard from "./insights/DailyPatternsCard";
+import PastFullCard from "./insights/PastFullCard";
 import { achievements } from "../../lib/achievements";
 import { earnedDates, moments } from "../../lib/moments";
 
@@ -73,6 +75,7 @@ export default function InsightsPanel({ data }: { data: AppData }) {
   const weeks = shotWeeks(data, now);
   const feel = weeklyFeel(data, now);
   const weekday = weekdayPattern(data, now);
+  const pastFull = pastFullPattern(data, now);
   const sleep = sleepInsight(data);
   const timeOfDay = hungerByTimeOfDay(data);
   const trend = trendVsToday(data);
@@ -92,6 +95,7 @@ export default function InsightsPanel({ data }: { data: AppData }) {
 
   const locked: Locked[] = [
     ...(creep ? [] : [{ title: "Hunger & energy across your cycle", needs: "about 8 daily check-ins on Home" }]),
+    ...(pastFull ? [] : [{ title: "When meals run past full", needs: "an “Ate past full” entry from the + button, on a day it happens" }]),
     ...(sleep ? [] : [{ title: "Sleep", needs: "5+ nights rated on Home" }]),
     ...(timeOfDay ? [] : [{ title: "Hunger through the day", needs: "a few days with morning and evening check-ins" }]),
     ...(pace ? [] : [{ title: "Pace & plateau check", needs: "3+ weeks of weigh-ins" }]),
@@ -123,6 +127,7 @@ export default function InsightsPanel({ data }: { data: AppData }) {
       {weekday && <WeekdayCard pattern={weekday} unit={unit} />}
       {fuel && <FuelCard fuel={fuel} unit={unit} />}
       {pace && <PaceCard pace={pace} unit={unit} />}
+      {pastFull && <PastFullCard pattern={pastFull} unit={unit} />}
       {creep && <CreepCard creep={creep} />}
       {feel && <WeeklyFeelCard feel={feel} />}
       {sleep && <SleepCard sleep={sleep} />}

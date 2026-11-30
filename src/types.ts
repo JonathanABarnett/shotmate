@@ -62,6 +62,28 @@ export interface WinEntry {
   text: string;
 }
 
+/** Whether the "I'm full" signal showed up at a meal that ran long. */
+export type FullSignal = "missed" | "ignored";
+
+/** A meal that ran past full — logged only on the days it happens. */
+export interface PastFullEntry {
+  id: string;
+  ts: number;
+  signal?: FullSignal;
+  /** what was going on — tags from PAST_FULL_REASONS */
+  reasons: string[];
+  note?: string;
+}
+
+/** A tape reading worth aiming at — "Medium shirts" at a 40.5″ chest. */
+export interface TapeMarker {
+  id: string;
+  label: string;
+  measure: MeasureKey;
+  /** inches canonical, like every tape value */
+  inches: number;
+}
+
 export type ActivityType = "run" | "walk" | "ride" | "strength" | "other";
 
 /** C25K context is entered by the user, never inferred from workout duration. */
@@ -197,6 +219,8 @@ export interface Settings {
   calorieOnlyFuel?: boolean;
   /** weight chart y-axis anchored to the goal line (default: fit to the data, so progress is visible) */
   weightChartGoal?: boolean;
+  /** personal tape targets drawn on the tape projection */
+  tapeMarkers?: TapeMarker[];
   /** the date the forecast card projects to — an event worth aiming at */
   forecastDate?: number;
   /** the vial's beyond-use date from the pharmacy label — not reliable past it, whatever's left */
@@ -214,6 +238,7 @@ export interface AppData {
   measures: MeasurementEntry[];
   photos: PhotoEntry[];
   wins: WinEntry[];
+  pastFull: PastFullEntry[];
   intake: DailyIntake[];
   activities: ActivityEntry[];
   checkins: CheckinEntry[];
@@ -232,5 +257,6 @@ export type Entry =
   | { kind: "measure"; item: MeasurementEntry }
   | { kind: "photo"; item: PhotoEntry }
   | { kind: "win"; item: WinEntry }
+  | { kind: "pastFull"; item: PastFullEntry }
   | { kind: "activity"; item: ActivityEntry }
   | { kind: "vitals"; item: VitalsEntry };

@@ -18,4 +18,5 @@ export { hungerByTimeOfDay, type TimeOfDay, type SlotAverage } from "./timeOfDay
 export { weekOverWeek, type WeekCompare } from "./weekOverWeek";
 export { shotWeeks, MAX_SHOT_WEEKS, type ShotWeek, type ShotWeeksInsight } from "./shotWeeks";
 export { weeklyFeel, type FeelWeek, type WeeklyFeel } from "./weeklyFeel";
+export { pastFullPattern, type PastFullPattern } from "./pastFull";
 export { weekdayPattern, weekdayLabel, type WeekdayBucket, type WeekdayPattern } from "./weekdayPattern";

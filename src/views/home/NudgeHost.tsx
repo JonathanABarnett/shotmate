@@ -3,14 +3,17 @@ import type { AppData } from "../../types";
 import { getSupabase } from "../../sync/supabaseClient";
 import { enableReminders } from "../../sync/pushReminders";
 import { scheduleFor, type SyncState } from "../../sync/useSync";
+import { idleHomeCards } from "../../lib/homeCards";
 import { snoozeNudge, topNudge } from "../../lib/nudges";
+import type { ToastAction } from "../../hooks/useToast";
+import { useStore } from "../../store/StoreProvider";
 import { downloadBackup } from "../../store/backup";
 import NudgeCard from "../../components/NudgeCard";
 
 interface Props {
   data: AppData;
   sync: SyncState;
-  showToast: (message: string) => void;
+  showToast: (message: string, action?: ToastAction) => void;
   onOpenSettings: () => void;
   onLogMeasure: () => void;
   onLogPhoto: () => void;
@@ -18,6 +21,7 @@ interface Props {
 
 /** Picks the one nudge worth showing and carries out its action. */
 export default function NudgeHost({ data, sync, showToast, onOpenSettings, onLogMeasure, onLogPhoto }: Props) {
+  const { dispatch } = useStore();
   const [, setBumped] = useState(0);
   const refresh = () => setBumped((n) => n + 1);
   const nudge = topNudge(data, Boolean(sync.userId));
@@ -44,16 +48,25 @@ export default function NudgeHost({ data, sync, showToast, onOpenSettings, onLog
     refresh();
   };
 
+  const tuckAway = () => {
+    const before = data.settings.hiddenHomeCards ?? [];
+    const setHidden = (hiddenHomeCards: typeof before) => dispatch({ type: "updateSettings", patch: { hiddenHomeCards } });
+    setHidden([...new Set([...before, ...idleHomeCards(data)])]);
+    // a toast is one line — Settings → Appearance is where they come back later
+    showToast("Cards tucked away", { label: "Undo", onClick: () => setHidden(before) });
+  };
+
   const act = () => {
     if (nudge.key === "setup" || nudge.key === "bud") onOpenSettings();
     else if (nudge.key === "tape") onLogMeasure();
     else if (nudge.key === "photo") onLogPhoto();
+    else if (nudge.key === "idle") tuckAway();
     else if (nudge.key === "backup") void saveBackup();
     else void enable();
   };
 
   const dismiss = () => {
-    snoozeNudge(nudge.key, nudge.key === "bud" ? 3 : nudge.key === "tape" || nudge.key === "photo" ? 5 : 30);
+    snoozeNudge(nudge.key);
     refresh();
   };
 

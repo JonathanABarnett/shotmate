@@ -8,6 +8,7 @@ import { topNudge } from "../../lib/nudges";
 import { monthStory } from "../../lib/story";
 import { markWinSuggestionHandled, suggestedWin } from "../../lib/winSuggestions";
 import { useStore } from "../../store/StoreProvider";
+import type { ToastAction } from "../../hooks/useToast";
 import CelebrationCard from "./CelebrationCard";
 import StoryCard from "./StoryCard";
 import WinSuggestCard from "./WinSuggestCard";
@@ -16,7 +17,7 @@ import NudgeHost from "./NudgeHost";
 interface Props {
   data: AppData;
   sync: SyncState;
-  showToast: (message: string) => void;
+  showToast: (message: string, action?: ToastAction) => void;
   onOpenSettings: () => void;
   onLogMeasure: () => void;
   onLogPhoto: () => void;

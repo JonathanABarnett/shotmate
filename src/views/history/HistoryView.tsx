@@ -18,6 +18,7 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "activity", label: "Moves" },
   { key: "vitals", label: "Vitals" },
   { key: "effect", label: "Feels" },
+  { key: "pastFull", label: "Past full" },
   { key: "photo", label: "Photos" },
   { key: "win", label: "Wins" },
 ];

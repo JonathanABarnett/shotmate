@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { AppData, MeasureKey } from "../src/types";
 import { emptyData } from "../src/lib/defaults";
-import { previewStops, projectTape, tapeFits, tapeOutlook, tapeTarget, waistMarker } from "../src/lib/tapeTargets";
+import { etaForWeight } from "../src/lib/forecast";
+import { crossingLbs, markerOutlooks, previewStops, projectTape, tapeFits, tapeOutlook, tapeTarget, waistMarker } from "../src/lib/tapeTargets";
 
 const DAY = 86_400_000;
 const START = new Date("2026-08-21T07:00:00").getTime();
@@ -145,4 +146,41 @@ test("the waist marker is half your height, read at the navel, with the weight w
   assert.equal(tall.crossesAtLbs, undefined, "already under the line");
   const waistOnly = tapeOutlook({ ...data, measures: data.measures.map((m) => ({ ...m, valuesIn: { waist: m.valuesIn.waist } })) }, nowAfter(98))!;
   assert.equal(waistMarker(waistOnly, 68)!.key, "waist");
+});
+
+test("a personal marker is reached, dated by the weight that gets there, or out of reach", () => {
+  const data = steadyLoss(98);
+  const outlook = tapeOutlook(data, nowAfter(98))!;
+  const chestNow = outlook.fits.find((f) => f.key === "chest")!.currentIn;
+  const markers = markerOutlooks(outlook, [
+    { id: "s", label: "Smalls", measure: "chest", inches: 34 },
+    { id: "m", label: "Mediums", measure: "chest", inches: 40.5 },
+    { id: "l", label: "Larges", measure: "chest", inches: chestNow + 0.5 },
+    { id: "x", label: "No readings", measure: "thigh", inches: 22 },
+  ]);
+  assert.deepEqual(markers.map((m) => m.marker.id), ["l", "m", "s"], "nearest first; unmeasured tapes dropped");
+
+  const [larges, mediums, smalls] = markers;
+  assert.equal(larges.reached, true);
+  assert.equal(larges.toGoIn, 0);
+  assert.equal(larges.atLbs, undefined);
+
+  assert.equal(mediums.reached, false);
+  near(mediums.toGoIn, chestNow - 40.5, 1e-9);
+  near(mediums.atLbs!, START_LBS - (47 - 40.5) / 0.16, 1.5);
+  assert.equal(mediums.atLbs, crossingLbs(outlook, "chest", 40.5));
+
+  assert.equal(smalls.atLbs, undefined, "not before the goal weight");
+});
+
+test("a weight's date uses the slower pace, and only while the trend is falling", () => {
+  const data = steadyLoss(98);
+  const now = nowAfter(98);
+  const trend = tapeOutlook(data, now)!.currentLbs;
+  const weeks = (etaForWeight(data, 180, now)! - now) / (7 * DAY);
+  near(weeks, (trend - 180) / (LBS_PER_DAY * 7), 0.2);
+  assert.equal(etaForWeight(data, trend + 5, now), undefined, "already past it");
+
+  const flat = { ...data, weights: data.weights.map((w, i) => (i >= 70 ? { ...w, lbs: 204.5 + (i % 2) * 0.2 } : w)) };
+  assert.equal(etaForWeight(flat, 180, now), undefined, "a flat recent month names no date");
 });

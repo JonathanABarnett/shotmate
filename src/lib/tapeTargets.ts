@@ -1,4 +1,4 @@
-import type { AppData, MeasureKey, Settings, Unit, WeightEntry } from "../types";
+import type { AppData, MeasureKey, Settings, TapeMarker, Unit, WeightEntry } from "../types";
 import { DAY } from "./dates";
 import { mean } from "./insights/shared";
 import { trendWeightLbs } from "./insights/noiseTrend";
@@ -184,6 +184,39 @@ export function previewStops(currentLbs: number, targetLbs: number, unit: Unit):
   return [...stops, targetLbs];
 }
 
+/** The weight where a measure's projection first reaches a tape reading, scanning down from today to the target weight. */
+export function crossingLbs(outlook: TapeOutlook, key: MeasureKey, inches: number): number | undefined {
+  for (let lbs = Math.floor(outlook.currentLbs); lbs >= outlook.target.lbs; lbs--) {
+    const estimate = projectTape(outlook.fits, lbs)[key];
+    if (!estimate) return undefined;
+    if (estimate.inches <= inches) return lbs;
+  }
+  return undefined;
+}
+
+export interface MarkerOutlook {
+  marker: TapeMarker;
+  /** the latest reading is at or under the marker */
+  reached: boolean;
+  /** inches still to lose — zero once reached */
+  toGoIn: number;
+  /** the weight where the projection gets there — undefined when reached, unprojected, or past the target weight */
+  atLbs?: number;
+}
+
+/** Each personal marker on a measured tape, nearest first: reached yet, how far, and the weight that gets there. */
+export function markerOutlooks(outlook: TapeOutlook, markers: TapeMarker[]): MarkerOutlook[] {
+  return markers
+    .flatMap((marker): MarkerOutlook[] => {
+      const fit = outlook.fits.find((f) => f.key === marker.measure);
+      if (!fit) return [];
+      const toGoIn = Math.max(0, fit.currentIn - marker.inches);
+      const reached = toGoIn === 0;
+      return [{ marker, reached, toGoIn, atLbs: reached ? undefined : crossingLbs(outlook, marker.measure, marker.inches) }];
+    })
+    .sort((a, b) => b.marker.inches - a.marker.inches);
+}
+
 export interface WaistMarker {
   /** the tape it's read on: navel level when that's tracked, the waist otherwise */
   key: MeasureKey;
@@ -202,10 +235,5 @@ export function waistMarker(outlook: TapeOutlook, heightIn: number | undefined):
 
   const limitIn = heightIn / 2;
   const marker: WaistMarker = { key: fit.key, label: fit.label, limitIn, currentIn: fit.currentIn };
-  if (fit.currentIn <= limitIn) return marker;
-  for (let lbs = Math.floor(outlook.currentLbs); lbs >= outlook.target.lbs; lbs--) {
-    const estimate = projectTape(outlook.fits, lbs)[fit.key];
-    if (estimate && estimate.inches <= limitIn) return { ...marker, crossesAtLbs: lbs };
-  }
-  return marker;
+  return fit.currentIn <= limitIn ? marker : { ...marker, crossesAtLbs: crossingLbs(outlook, fit.key, limitIn) };
 }

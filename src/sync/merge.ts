@@ -76,6 +76,7 @@ export function mergeSnapshots(remote: AppData, local: AppData): AppData {
     effects: mergeEffects(remote.effects, contribute ? local.effects : []),
     measures: pick(remote.measures, local.measures),
     wins: pick(remote.wins, local.wins),
+    pastFull: pick(remote.pastFull, local.pastFull),
     activities: contribute ? mergeActivities(remote.activities, local.activities) : remote.activities,
     vitals: pick(remote.vitals, local.vitals),
     intake: pickDays(remote.intake, local.intake),

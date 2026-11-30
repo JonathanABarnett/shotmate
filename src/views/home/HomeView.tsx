@@ -1,6 +1,7 @@
 import type { Entry } from "../../types";
 import type { InstallPrompt } from "../../hooks/useInstallPrompt";
 import type { SyncState } from "../../sync/useSync";
+import type { ToastAction } from "../../hooks/useToast";
 import InstallBanner from "../../components/InstallBanner";
 import { useStore } from "../../store/StoreProvider";
 import HeroCard from "./HeroCard";
@@ -22,7 +23,7 @@ import RecapCard from "./RecapCard";
 interface Props {
   installPrompt: InstallPrompt;
   sync: SyncState;
-  showToast: (message: string) => void;
+  showToast: (message: string, action?: ToastAction) => void;
   onLogShot: () => void;
   onLogDaily: (day?: number) => void;
   onLogActivity: () => void;

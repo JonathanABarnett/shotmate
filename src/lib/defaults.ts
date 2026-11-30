@@ -25,6 +25,7 @@ export function emptyData(): AppData {
     measures: [],
     photos: [],
     wins: [],
+    pastFull: [],
     intake: [],
     activities: [],
     checkins: [],

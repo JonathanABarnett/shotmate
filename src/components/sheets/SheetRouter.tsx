@@ -7,6 +7,8 @@ import LogEffectSheet from "./LogEffectSheet";
 import LogMeasureSheet from "./LogMeasureSheet";
 import LogPhotoSheet from "./LogPhotoSheet";
 import LogWinSheet from "./LogWinSheet";
+import LogPastFullSheet from "./LogPastFullSheet";
+import TapeMarkerSheet from "./TapeMarkerSheet";
 import LogActivitySheet from "./LogActivitySheet";
 import LogVitalsSheet from "./LogVitalsSheet";
 import LogDailySheet from "./LogDailySheet";
@@ -41,6 +43,10 @@ export default function SheetRouter({ sheet, onClose, onOpen, onDone }: Props) {
       return <LogPhotoSheet onClose={onClose} onDone={onDone} existing={sheet.existing} />;
     case "win":
       return <LogWinSheet onClose={onClose} onDone={onDone} existing={sheet.existing} />;
+    case "pastFull":
+      return <LogPastFullSheet onClose={onClose} onDone={onDone} existing={sheet.existing} />;
+    case "tapeMarker":
+      return <TapeMarkerSheet onClose={onClose} onDone={onDone} existing={sheet.existing} />;
     case "activity":
       return <LogActivitySheet onClose={onClose} onDone={onDone} existing={sheet.existing} c25kDraft={sheet.c25kDraft} />;
     case "vitals":

@@ -5,6 +5,7 @@ import type {
   DailyIntake,
   EffectEntry,
   MeasurementEntry,
+  PastFullEntry,
   Scale5,
   Settings,
   Shot,
@@ -122,6 +123,21 @@ function sampleWins(firstShot: number): WinEntry[] {
   ];
 }
 
+/** A handful of long meals, mostly late in the shot week — enough for the pattern card to speak. */
+function samplePastFull(shots: Shot[]): PastFullEntry[] {
+  const finished = shots.slice(-7, -1);
+  const meal = (cycle: number, daysAfter: number, hour: number, entry: Pick<PastFullEntry, "signal" | "reasons">): PastFullEntry[] =>
+    finished[cycle] ? [{ id: uid(), ts: startOfDay(finished[cycle].ts) + daysAfter * DAY + hour * HOUR, ...entry }] : [];
+  return [
+    ...meal(0, 6, 19, { signal: "missed", reasons: ["Too hungry going in"] }),
+    ...meal(1, 2, 13, { signal: "ignored", reasons: ["Eating out", "Social"] }),
+    ...meal(2, 5, 20, { signal: "missed", reasons: ["Tired"] }),
+    ...meal(3, 6, 19, { signal: "missed", reasons: ["Stress"] }),
+    ...meal(4, 6, 21, { signal: "ignored", reasons: ["Just tasted good"] }),
+    ...meal(5, 5, 20, { signal: "missed", reasons: ["Too hungry going in", "Tired"] }),
+  ];
+}
+
 function sampleActivities(firstShot: number): AppData["activities"] {
   const walk = (day: number, minutes: number, mi: number) => ({
     id: uid(),
@@ -230,6 +246,7 @@ export function sampleData(base: Settings): AppData {
     measures: sampleMeasures(firstShot),
     photos: [],
     wins: sampleWins(firstShot),
+    pastFull: samplePastFull(shots),
     intake: sampleIntake(now, rnd),
     activities: sampleActivities(firstShot),
     checkins: sampleCheckins(shots, now, rnd),

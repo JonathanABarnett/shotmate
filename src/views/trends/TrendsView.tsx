@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { PhotoEntry } from "../../types";
+import type { PhotoEntry, TapeMarker } from "../../types";
 import { useStore } from "../../store/StoreProvider";
 import SegmentedControl from "../../components/SegmentedControl";
 import WeightPanel from "./WeightPanel";
@@ -34,10 +34,12 @@ interface Props {
   initialPanel?: TrendPanelKey;
   onAddPhoto: () => void;
   onEditPhoto: (photo: PhotoEntry) => void;
+  /** open the tape-marker sheet — with a marker to edit it, without to add one */
+  onEditMarker: (marker?: TapeMarker) => void;
   showToast: (message: string) => void;
 }
 
-export default function TrendsView({ initialPanel = "weight", onAddPhoto, onEditPhoto, showToast }: Props) {
+export default function TrendsView({ initialPanel = "weight", onAddPhoto, onEditPhoto, onEditMarker, showToast }: Props) {
   const { data } = useStore();
   const [panel, setPanel] = useState<TrendPanelKey>(initialPanel);
 
@@ -70,7 +72,7 @@ export default function TrendsView({ initialPanel = "weight", onAddPhoto, onEdit
       {active === "body" && (
         <>
           <BodySnapshot data={data} />
-          <TapeGoalCard data={data} />
+          <TapeGoalCard data={data} onEditMarker={onEditMarker} />
           <BodyPanel data={data} />
           <PhotosCard data={data} onAddPhoto={onAddPhoto} onEditPhoto={onEditPhoto} />
         </>

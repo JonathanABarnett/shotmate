@@ -1,6 +1,6 @@
-import { Camera, Flame, Footprints, HeartPulse, Ruler, Scale, Stethoscope, Syringe, Trophy, type LucideIcon } from "lucide-react";
+import { Camera, Flame, Footprints, HeartPulse, Ruler, Scale, Stethoscope, Syringe, Trophy, Utensils, type LucideIcon } from "lucide-react";
 
-export type EntryKind = "daily" | "shot" | "weight" | "calories" | "effect" | "measure" | "photo" | "win" | "activity" | "vitals";
+export type EntryKind = "daily" | "shot" | "weight" | "pastFull" | "calories" | "effect" | "measure" | "photo" | "win" | "activity" | "vitals";
 
 export type Tone = "violet" | "teal" | "coral" | "gold" | "sky" | "rose" | "green" | "navy";
 
@@ -15,6 +15,7 @@ export const ENTRY_KINDS: Record<EntryKind, EntryKindMeta> = {
   daily: { label: "Daily log", tone: "teal", Icon: HeartPulse },
   shot: { label: "Shot", tone: "violet", Icon: Syringe },
   weight: { label: "Weight", tone: "teal", Icon: Scale },
+  pastFull: { label: "Ate past full", tone: "coral", Icon: Utensils },
   calories: { label: "Calories", tone: "gold", Icon: Flame },
   measure: { label: "Measurements", tone: "gold", Icon: Ruler },
   activity: { label: "Activity", tone: "green", Icon: Footprints },

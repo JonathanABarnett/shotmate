@@ -3,7 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import type { AppData } from "../types";
 import { medFor } from "../lib/meds";
 import { nextDueTs } from "../lib/shots";
-import { isDemoRequest } from "../store/persistence";
+import { isDemoRequest, withDataDefaults } from "../store/persistence";
 import type { Action } from "../store/reducer";
 import { isSyncConfigured } from "./config";
 import { getSupabase } from "./supabaseClient";
@@ -80,7 +80,8 @@ export function useSync(data: AppData, dispatch: (a: Action) => void): SyncState
     if (row) {
       const remoteTs = new Date(row.updated_at as string).getTime();
       remoteUpdatedAt.current = remoteTs;
-      const remote = row.data as AppData;
+      // a snapshot written by an older build may predate newer collections
+      const remote = withDataDefaults(row.data as AppData);
       if (!joined) {
         // First time this device meets the account: union both sides, never drop either.
         dispatch({ type: "replaceFromSync", data: mergeSnapshots(remote, local) });

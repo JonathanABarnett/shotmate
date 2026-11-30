@@ -1,4 +1,4 @@
-import type { ActivityEntry, EffectEntry, MeasurementEntry, PhotoEntry, Shot, VitalsEntry, WeightEntry, WinEntry } from "../../types";
+import type { ActivityEntry, EffectEntry, MeasurementEntry, PastFullEntry, PhotoEntry, Shot, TapeMarker, VitalsEntry, WeightEntry, WinEntry } from "../../types";
 
 export interface EntrySheetProps {
   onClose: () => void;
@@ -17,5 +17,7 @@ export type ActiveSheet =
   | { kind: "measure"; existing?: MeasurementEntry }
   | { kind: "photo"; existing?: PhotoEntry }
   | { kind: "win"; existing?: WinEntry }
+  | { kind: "pastFull"; existing?: PastFullEntry }
+  | { kind: "tapeMarker"; existing?: TapeMarker }
   | { kind: "activity"; existing?: ActivityEntry; c25kDraft?: boolean }
   | { kind: "vitals"; existing?: VitalsEntry };

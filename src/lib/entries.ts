@@ -5,6 +5,7 @@ import { dayEnergy, dayFoodNoise, dayHunger } from "./checkin";
 import { fmtDayFull, startOfDay } from "./dates";
 import { isFeelingFine, severityMeta } from "./effects";
 import { fmtLength, lengthUnit, MEASURES } from "./measures";
+import { pastFullDetails } from "./pastFull";
 import { siteLabel } from "./sites";
 import { vitalsSummaryParts } from "./vitals";
 import { fmtWeight } from "./weight";
@@ -18,6 +19,7 @@ export function buildEntries(data: AppData): Entry[] {
     ...data.measures.map((item): Entry => ({ kind: "measure", item })),
     ...data.photos.map((item): Entry => ({ kind: "photo", item })),
     ...data.wins.map((item): Entry => ({ kind: "win", item })),
+    ...data.pastFull.map((item): Entry => ({ kind: "pastFull", item })),
     ...data.activities.map((item): Entry => ({ kind: "activity", item })),
     ...data.vitals.map((item): Entry => ({ kind: "vitals", item })),
     ...dailyEntries(data).map((item): Entry => ({ kind: "daily", item })),
@@ -90,6 +92,8 @@ export function entrySummary(entry: Entry, unit: Unit): EntrySummary {
       return { title: "Progress photo", sub: entry.item.note || "Tap to view or edit" };
     case "win":
       return { title: entry.item.text, sub: "Non-scale victory 🎉" };
+    case "pastFull":
+      return { title: "Ate past full", sub: pastFullDetails(entry.item) || "One meal, noted" };
     case "activity": {
       const { type, minutes, distanceMi, note, imported } = entry.item;
       const info = activityTypeInfo(type);

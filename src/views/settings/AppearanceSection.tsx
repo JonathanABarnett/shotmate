@@ -1,6 +1,7 @@
 import type { BodyType, HomeCardKey, ThemePref } from "../../types";
 import { useStore } from "../../store/StoreProvider";
 import { BODY_TYPES } from "../../lib/figure";
+import { HOME_CARDS } from "../../lib/homeCards";
 import { caloriesOnly } from "../../lib/intake";
 import { Field } from "../../components/form/fields";
 import SegmentedControl from "../../components/SegmentedControl";
@@ -15,17 +16,6 @@ type Orientation = "facing" | "mirror";
 const ORIENTATION_OPTIONS: { key: Orientation; label: string }[] = [
   { key: "facing", label: "Facing me" },
   { key: "mirror", label: "As I look down" },
-];
-
-const HOME_CARDS: { key: HomeCardKey; label: string }[] = [
-  { key: "checkin", label: "Daily check-in" },
-  { key: "cycle", label: "This cycle" },
-  { key: "intake", label: "Today's fuel" },
-  { key: "goal", label: "Goal & milestones" },
-  { key: "photos", label: "Progress photos" },
-  { key: "crew", label: "Your crew" },
-  { key: "c25k", label: "Your C25K chapter" },
-  { key: "recap", label: "Weekly recap" },
 ];
 
 type FuelMode = "full" | "calories";

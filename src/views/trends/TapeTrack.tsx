@@ -2,6 +2,16 @@ import type { Unit } from "../../types";
 import { fmtLength, lengthUnit, toDisplayLength } from "../../lib/measures";
 import type { TapeEstimate, TapeFit } from "../../lib/tapeTargets";
 
+/** A personal marker as the track shows it. */
+export interface TrackMarker {
+  id: string;
+  label: string;
+  inches: number;
+  reached: boolean;
+  /** the weight and date it lands, or what's left */
+  detail: string;
+}
+
 interface Props {
   fit: TapeFit;
   /** where this measure lands at the target weight — the far end of the track */
@@ -9,6 +19,8 @@ interface Props {
   /** where it lands at the weight being previewed — the marker */
   preview?: TapeEstimate;
   unit: Unit;
+  markers: TrackMarker[];
+  onEditMarker: (id: string) => void;
 }
 
 /** a track shorter than this has nowhere to go */
@@ -25,52 +37,65 @@ function startCaption(fit: TapeFit, unit: Unit): string {
 }
 
 /** One measure: its first reading on the left, the target weight on the right, today filled in between. */
-export default function TapeTrack({ fit, atTarget, preview, unit }: Props) {
+export default function TapeTrack({ fit, atTarget, preview, unit, markers, onEditMarker }: Props) {
   const lu = lengthUnit(unit);
   const now = fmtLength(fit.currentIn, unit);
   const from = Math.max(fit.startIn, fit.currentIn);
   const to = atTarget ? Math.min(atTarget.lowIn, fit.currentIn) : from;
-
-  if (!atTarget || !preview || from - to < MIN_TRAVEL_IN) {
-    return (
-      <div className="tape-row">
-        <div className="tape-row-head">
-          <span className="tape-name">{fit.label}</span>
-          <span className="tape-figures">
-            {now}
-            <small>{lu}</small>
-          </span>
-        </div>
-        <div className="tape-row-foot">
-          <span>{startCaption(fit, unit)}</span>
-          <span>{atTarget ? "holding steady" : "no line to follow yet"}</span>
-        </div>
-      </div>
-    );
-  }
-
+  const landing = atTarget && preview && from - to >= MIN_TRAVEL_IN ? preview : undefined;
   const pct = (inches: number) => Math.max(0, Math.min(1, (from - inches) / (from - to))) * 100;
-  const toGo = fit.currentIn - preview.inches;
-  const landing = fmtLength(preview.inches, unit);
+  const toGo = landing ? fit.currentIn - landing.inches : 0;
+  const ahead = markers.filter((m) => !m.reached && m.inches > to && m.inches < from);
 
   return (
     <div className="tape-row">
       <div className="tape-row-head">
         <span className="tape-name">{fit.label}</span>
         <span className="tape-figures">
-          {now} <span className="tape-arrow">→</span> ≈{landing}
+          {now}
+          {landing && (
+            <>
+              {" "}
+              <span className="tape-arrow">→</span> ≈{fmtLength(landing.inches, unit)}
+            </>
+          )}
           <small>{lu}</small>
         </span>
       </div>
-      <div className="tape-track" role="img" aria-label={`${fit.label}: ${now} ${lu} now, about ${landing} ${lu} at the previewed weight`}>
-        <div className="tape-track-fill" style={{ width: `${pct(fit.currentIn)}%` }} />
-        <div className="tape-track-range" style={{ left: `${pct(preview.highIn)}%`, width: `${pct(preview.lowIn) - pct(preview.highIn)}%` }} />
-        <div className="tape-track-mark" style={{ left: `${pct(preview.inches)}%` }} />
-      </div>
+      {landing && (
+        <div
+          className="tape-track"
+          role="img"
+          aria-label={`${fit.label}: ${now} ${lu} now, about ${fmtLength(landing.inches, unit)} ${lu} at the previewed weight`}
+        >
+          <div className="tape-track-fill" style={{ width: `${pct(fit.currentIn)}%` }} />
+          <div className="tape-track-range" style={{ left: `${pct(landing.highIn)}%`, width: `${pct(landing.lowIn) - pct(landing.highIn)}%` }} />
+          {ahead.map((m) => (
+            <div key={m.id} className="tape-track-tick" style={{ left: `${pct(m.inches)}%` }} />
+          ))}
+          <div className="tape-track-mark" style={{ left: `${pct(landing.inches)}%` }} />
+        </div>
+      )}
       <div className="tape-row-foot">
         <span>{startCaption(fit, unit)}</span>
-        <span>{toDisplayLength(toGo, unit) >= SHOWN_STEP ? `≈${diff(toGo, unit)} to go` : "about where you are"}</span>
+        <span>
+          {landing
+            ? toDisplayLength(toGo, unit) >= SHOWN_STEP
+              ? `≈${diff(toGo, unit)} to go`
+              : "about where you are"
+            : atTarget
+              ? "holding steady"
+              : "no line to follow yet"}
+        </span>
       </div>
+      {markers.map((m) => (
+        <button key={m.id} className={`tape-marker${m.reached ? " reached" : ""}`} onClick={() => onEditMarker(m.id)}>
+          <span>
+            {m.reached ? "✓" : "◆"} {m.label} · {fmtLength(m.inches, unit)} {lu}
+          </span>
+          <span>{m.detail}</span>
+        </button>
+      ))}
     </div>
   );
 }

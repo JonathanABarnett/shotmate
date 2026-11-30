@@ -23,6 +23,17 @@ const MIN_SPAN_DAYS = 14;
 const RECENT_WINDOW_DAYS = 28;
 const WEEK = 7 * DAY;
 
+/**
+ * When the trend reaches a weight, at the slower of the recent and overall paces — loss slows as
+ * you get lighter, so the cautious date is the honest one. Undefined unless both are falling.
+ */
+export function etaForWeight(data: AppData, lbs: number, now = Date.now()): number | undefined {
+  const f = forecast(data, now, now);
+  if (!f || lbs >= f.trendLbs) return undefined;
+  const rate = Math.max(f.recentRate, f.overallRate);
+  return rate < 0 ? now + ((f.trendLbs - lbs) / -rate) * WEEK : undefined;
+}
+
 /** Straight-line projection of the 7-day trend to a date, at the recent pace and the overall pace. */
 export function forecast(data: AppData, targetTs: number, now = Date.now()): Forecast | undefined {
   const sorted = sortedWeights(data.weights);
