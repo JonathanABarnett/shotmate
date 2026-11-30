@@ -48,6 +48,18 @@ export function niceTicks(min: number, max: number, count = 5): number[] {
   return ticks;
 }
 
+/** A whole-number value domain around the data — and a reference value, when it should stay in view — with breathing room. */
+export function paddedDomain(values: number[], include?: number, minPad = 2): [number, number] {
+  let lo = Math.min(...values);
+  let hi = Math.max(...values);
+  if (include != null) {
+    lo = Math.min(lo, include);
+    hi = Math.max(hi, include);
+  }
+  const pad = Math.max(minPad, (hi - lo) * 0.12);
+  return [Math.floor(lo - pad), Math.ceil(hi + pad)];
+}
+
 /** Numeric time x-axis, shared by every time-series chart. */
 export function timeAxisProps(ticks: number[]) {
   return {

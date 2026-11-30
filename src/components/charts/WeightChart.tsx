@@ -2,7 +2,7 @@ import { Area, AreaChart, CartesianGrid, Line, ReferenceLine, ResponsiveContaine
 import type { Shot, Unit, WeightEntry } from "../../types";
 import { sortedShots } from "../../lib/shots";
 import { movingAverage, sortedWeights, toDisplayWeight } from "../../lib/weight";
-import { AreaFillDef, CHART, ChartTip, CROSSHAIR, gridProps, niceTicks, referenceLabel, timeAxisProps, tsTicks, valueAxisProps } from "./chrome";
+import { AreaFillDef, CHART, ChartTip, CROSSHAIR, gridProps, niceTicks, paddedDomain, referenceLabel, timeAxisProps, tsTicks, valueAxisProps } from "./chrome";
 
 const MAX_DOTS = 45;
 const MIN_TREND_POINTS = 5;
@@ -48,23 +48,12 @@ function buildData(weights: WeightEntry[], unit: Unit) {
   }));
 }
 
-function valueDomain(values: number[], goal?: number): [number, number] {
-  let lo = Math.min(...values);
-  let hi = Math.max(...values);
-  if (goal != null) {
-    lo = Math.min(lo, goal);
-    hi = Math.max(hi, goal);
-  }
-  const pad = Math.max(2, (hi - lo) * 0.12);
-  return [Math.floor(lo - pad), Math.ceil(hi + pad)];
-}
-
 export default function WeightChart({ weights, unit, goalLbs, includeGoal = false, shots = [], height = 240 }: Props) {
   const data = buildData(weights, unit);
   if (data.length === 0) return null;
 
   const goal = goalLbs != null ? toDisplayWeight(goalLbs, unit) : undefined;
-  const domain = valueDomain(data.map((d) => d.value), includeGoal ? goal : undefined);
+  const domain = paddedDomain(data.map((d) => d.value), includeGoal ? goal : undefined);
   const goalVisible = goal != null && goal >= domain[0] && goal <= domain[1];
   const ticks = tsTicks(data[0].ts, data[data.length - 1].ts);
   const showDots = data.length <= MAX_DOTS;

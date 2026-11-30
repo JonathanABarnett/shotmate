@@ -25,7 +25,10 @@
   white-space: nowrap;
 }
 
-.intake-slider {
+/* the filled slider — shared by the intake meters and the tape preview */
+.meter-slider {
+  /* no goal tick unless the caller places one */
+  --goal: -100%;
   -webkit-appearance: none;
   appearance: none;
   display: block;
@@ -42,17 +45,22 @@
     var(--track);
 }
 
-.intake-slider.coral {
+.meter-slider.coral {
   --fill: var(--chart-effect);
   --track: var(--coral-soft);
 }
 
-.intake-slider.teal {
+.meter-slider.teal {
   --fill: var(--teal);
   --track: var(--teal-soft);
 }
 
-.intake-slider::-webkit-slider-thumb {
+.meter-slider.violet {
+  --fill: var(--accent-solid);
+  --track: var(--brand-soft);
+}
+
+.meter-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 26px;
   height: 26px;
@@ -62,7 +70,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
 }
 
-.intake-slider::-moz-range-thumb {
+.meter-slider::-moz-range-thumb {
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -71,7 +79,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
 }
 
-.intake-slider::-moz-range-track {
+.meter-slider::-moz-range-track {
   background: transparent;
 }
 

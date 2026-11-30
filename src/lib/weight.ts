@@ -80,6 +80,12 @@ export function bmi(lbs: number, heightIn?: number): number | undefined {
   return (703 * lbs) / (heightIn * heightIn);
 }
 
+/** The weight that puts a height at a given BMI — bmi() run backwards. */
+export function lbsAtBmi(targetBmi: number, heightIn?: number): number | undefined {
+  if (!heightIn || heightIn <= 0) return undefined;
+  return (targetBmi * heightIn * heightIn) / 703;
+}
+
 export interface GoalProgress {
   pct: number;
   lostLbs: number;

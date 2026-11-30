@@ -9,6 +9,7 @@ import LevelPanel from "./LevelPanel";
 import DosePanel from "./DosePanel";
 import BodyPanel from "./BodyPanel";
 import BodySnapshot from "./BodySnapshot";
+import TapeGoalCard from "./TapeGoalCard";
 import VitalsPanel from "./VitalsPanel";
 import PhotosCard from "./PhotosCard";
 import ActivityPanel from "./ActivityPanel";
@@ -69,6 +70,7 @@ export default function TrendsView({ initialPanel = "weight", onAddPhoto, onEdit
       {active === "body" && (
         <>
           <BodySnapshot data={data} />
+          <TapeGoalCard data={data} />
           <BodyPanel data={data} />
           <PhotosCard data={data} onAddPhoto={onAddPhoto} onEditPhoto={onEditPhoto} />
         </>

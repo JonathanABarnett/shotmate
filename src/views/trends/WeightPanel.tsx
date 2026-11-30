@@ -1,29 +1,20 @@
 import { useState } from "react";
 import type { AppData } from "../../types";
-import { DAY } from "../../lib/dates";
 import { bmi, latestWeight, sortedWeights, toDisplayWeight, weeklyRate } from "../../lib/weight";
 import { useStore } from "../../store/StoreProvider";
 import WeightChart from "../../components/charts/WeightChart";
 import EmptyState from "../../components/EmptyState";
 import ChartStats, { type ChartStat } from "../../components/ChartStats";
 import RangeChips from "./RangeChips";
+import { DATE_RANGES, inRange, rangeDays, type DateRangeKey } from "./dateRanges";
 
-type RangeKey = "30" | "90" | "180" | "all";
-
-const RANGES = [
-  { key: "30", label: "1M" },
-  { key: "90", label: "3M" },
-  { key: "180", label: "6M" },
-  { key: "all", label: "All" },
-] as const;
-
-function buildStats(data: AppData, rangeDays: number | null): ChartStat[] {
+function buildStats(data: AppData, days: number | null): ChartStat[] {
   const { unit, heightIn } = data.settings;
   const sorted = sortedWeights(data.weights);
-  const inRange = rangeDays ? sorted.filter((w) => w.ts >= Date.now() - rangeDays * DAY) : sorted;
-  if (inRange.length < 2) return [];
+  const shown = inRange(sorted, days);
+  if (shown.length < 2) return [];
 
-  const change = inRange.at(-1)!.lbs - inRange[0].lbs;
+  const change = shown.at(-1)!.lbs - shown[0].lbs;
   const stats: ChartStat[] = [
     {
       value: `${change <= 0 ? "" : "+"}${toDisplayWeight(change, unit).toFixed(1)} ${unit}`,
@@ -43,9 +34,9 @@ function buildStats(data: AppData, rangeDays: number | null): ChartStat[] {
 
 export default function WeightPanel({ data }: { data: AppData }) {
   const { dispatch } = useStore();
-  const [range, setRange] = useState<RangeKey>("90");
-  const rangeDays = range === "all" ? null : Number(range);
-  const weights = rangeDays ? data.weights.filter((w) => w.ts >= Date.now() - rangeDays * DAY) : data.weights;
+  const [range, setRange] = useState<DateRangeKey>("90");
+  const days = rangeDays(range);
+  const weights = inRange(data.weights, days);
   const toGoal = data.settings.weightChartGoal ?? false;
 
   return (
@@ -66,11 +57,11 @@ export default function WeightPanel({ data }: { data: AppData }) {
         )}
       </div>
       <div className="spacer-8" />
-      <RangeChips options={RANGES.map((r) => ({ key: r.key as RangeKey, label: r.label }))} value={range} onChange={setRange} />
+      <RangeChips options={DATE_RANGES} value={range} onChange={setRange} />
       {weights.length >= 2 ? (
         <>
           <WeightChart weights={weights} unit={data.settings.unit} goalLbs={data.settings.goalLbs} includeGoal={toGoal} shots={data.shots} />
-          <ChartStats stats={buildStats(data, rangeDays)} />
+          <ChartStats stats={buildStats(data, days)} />
         </>
       ) : (
         <EmptyState

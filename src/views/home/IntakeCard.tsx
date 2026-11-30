@@ -43,7 +43,7 @@ function MeterRow({ icon, tone, label, valueText, value, goal, step, onSet, acti
         </div>
         <input
           type="range"
-          className={`intake-slider ${tone}`}
+          className={`meter-slider ${tone}`}
           min={0}
           max={max}
           step={step}

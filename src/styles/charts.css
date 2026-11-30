@@ -124,6 +124,127 @@
   margin-left: 3px;
 }
 
+.measure-chips {
+  margin-bottom: 10px;
+}
+
+/* ------------------------------ tape projection ----------------------------- */
+
+.tape-preview {
+  margin: 12px 0 4px;
+}
+
+.tape-preview-readout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.tape-preview-readout strong {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.tape-preview-ends {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+  margin-top: 5px;
+}
+
+.tape-row {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.tape-row-head,
+.tape-row-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tape-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+
+.tape-figures {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.tape-figures small {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+  margin-left: 3px;
+}
+
+.tape-arrow {
+  color: var(--ink-3);
+  font-weight: 700;
+}
+
+/* first reading on the left, the target weight on the right */
+.tape-track {
+  position: relative;
+  height: 12px;
+  margin: 10px 0 8px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+}
+
+.tape-track-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 12px;
+  border-radius: 999px;
+  background: var(--chart-body);
+}
+
+.tape-track-range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--wash-strong);
+  transition: left 0.15s ease, width 0.15s ease;
+}
+
+.tape-track-mark {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: left 0.15s ease;
+}
+
+.tape-row-foot {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.tape-note {
+  margin-top: 12px;
+}
+
 /* --------------------------- effect frequency bars -------------------------- */
 
 .freq-row {
