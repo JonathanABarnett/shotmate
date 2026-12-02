@@ -3,6 +3,7 @@ import type { AppData } from "../../types";
 import type { SyncState } from "../../sync/useSync";
 import { uid } from "../../lib/ids";
 import { crossedMilestone, type Milestone } from "../../lib/milestones";
+import { scaleSighting } from "../../lib/sightings";
 import { crossedTapeMilestone } from "../../lib/tapeMilestones";
 import { topNudge } from "../../lib/nudges";
 import { monthStory } from "../../lib/story";
@@ -24,7 +25,7 @@ interface Props {
 }
 
 /**
- * One spotlight at a time: celebration, then story, then a win suggestion, then a nudge —
+ * One spotlight at a time: celebration, then a scale sighting, then story, then a win suggestion, then a nudge —
  * except a vial about to expire, which outranks everything but a celebration.
  */
 export default function HomeSpotlight({ data, sync, showToast, onOpenSettings, onLogMeasure, onLogPhoto }: Props) {
@@ -54,6 +55,20 @@ export default function HomeSpotlight({ data, sync, showToast, onOpenSettings, o
   // the scale first, then the tape — one party at a time
   const milestone = crossedMilestone(data) ?? crossedTapeMilestone(data);
   if (milestone) return celebrate(milestone);
+
+  // a single reading past a mark the average hasn't confirmed — rewarded now, made official later
+  const sighting = scaleSighting(data);
+  if (sighting) {
+    return (
+      <CelebrationCard
+        milestone={sighting}
+        onDone={() => {
+          dispatch({ type: "markAchievementsSeen", keys: sighting.keys });
+          showToast("Onward 💜");
+        }}
+      />
+    );
+  }
 
   const nudgeHost = <NudgeHost data={data} sync={sync} showToast={showToast} onOpenSettings={onOpenSettings} onLogMeasure={onLogMeasure} onLogPhoto={onLogPhoto} />;
   if (topNudge(data, Boolean(sync.userId))?.key === "bud") return nudgeHost;

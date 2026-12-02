@@ -6,7 +6,9 @@ import { isFeelingFine } from "./effects";
 import { caloriesOnly, proteinGoal, waterGoalFlOz } from "./intake";
 import { sortedShots, streak } from "./shots";
 import { trendLossLbs } from "./insights/noiseTrend";
+import { lbsKey, pctKey } from "./milestones";
 import { startWeightLbs, toDisplayWeight } from "./weight";
+import { LBS_MARKS, PCT_MARKS } from "./weightMarks";
 
 export interface Achievement {
   key: string;
@@ -24,6 +26,12 @@ const MACRO_KEYS = new Set(["protein-7", "water-7"]);
 
 function make(key: string, emoji: string, title: string, desc: string, value: number, target: number): Achievement {
   return { key, emoji, title, desc, earned: value >= target, progress: Math.max(0, Math.min(1, value / target)) };
+}
+
+/** Every rung climbed plus the next one up — so "Next up" holds one weight goal, not the whole staircase. */
+function ladder(rungs: Achievement[]): Achievement[] {
+  const next = rungs.findIndex((a) => !a.earned);
+  return next === -1 ? rungs : rungs.slice(0, next + 1);
 }
 
 /** Loss measured on the 7-day trend, so a single light morning can't award a badge. */
@@ -183,12 +191,10 @@ export function achievements(data: AppData, now = Date.now()): Achievement[] {
     make("streak-12", "🏅", "Clockwork", "12 on-time shots in a row", onTime, 12),
     make("streak-26", "🎖️", "Half-year of on-time", "26 on-time shots in a row", onTime, 26),
     make("rotation-8", "🔄", "Rotation regular", "8 shots in a row, never the same site twice running", alternationRun(data), ROTATION_RUN),
-    make("pct-5", "🌱", "Five percent", "5% of your starting weight", pct, 5),
-    make("pct-10", "🌿", "Ten percent", "10% of your starting weight — a clinical milestone", pct, 10),
-    make("pct-15", "🌳", "Fifteen percent", "15% of your starting weight", pct, 15),
-    make("lbs-10", "⚖️", `${lbsLabel(10, unit)} lighter`, `${lbsLabel(10, unit)} down from the start`, lost, 10),
-    make("lbs-25", "🎯", `${lbsLabel(25, unit)} lighter`, `${lbsLabel(25, unit)} down from the start`, lost, 25),
-    make("lbs-50", "🏆", `${lbsLabel(50, unit)} lighter`, `${lbsLabel(50, unit)} down from the start`, lost, 50),
+    ...ladder(PCT_MARKS.map((m) => make(pctKey(m.pct), m.emoji, `${m.word} percent`, `${m.pct}% of your starting weight`, pct, m.pct))),
+    ...ladder(
+      LBS_MARKS.map(([lbs, emoji]) => make(lbsKey(lbs), emoji, `${lbsLabel(lbs, unit)} lighter`, `${lbsLabel(lbs, unit)} down from the start`, lost, lbs))
+    ),
     make("weigh-7", "📅", "Scale regular", "Weighed in 7 days straight", weighRun, 7),
     make("weigh-30", "🌅", "Thirty mornings", "Weighed in 30 days straight", weighRun, 30),
     make("weigh-100", "☀️", "A hundred mornings", "100 weigh-ins logged", data.weights.length, 100),

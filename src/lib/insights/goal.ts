@@ -1,6 +1,7 @@
 import type { AppData } from "../../types";
 import { DAY } from "../dates";
 import { latestWeight, startWeightLbs, weeklyRate } from "../weight";
+import { PCT_MARKS } from "../weightMarks";
 
 export interface GoalOutlook {
   lostLbs: number;
@@ -15,7 +16,7 @@ export interface GoalOutlook {
   etaGoalTs?: number;
 }
 
-const PCT_MARKS = [5, 10, 15, 20, 25, 30];
+const PCT_STEPS = PCT_MARKS.map((m) => m.pct);
 const MILESTONE_STEP_LBS = 5;
 const MIN_RATE = 0.2;
 
@@ -28,7 +29,7 @@ export function goalOutlook(data: AppData, now = Date.now()): GoalOutlook | unde
   if (lostLbs <= 0) return undefined;
 
   const pctLost = (lostLbs / start) * 100;
-  const nextPctMark = PCT_MARKS.find((m) => m > pctLost);
+  const nextPctMark = PCT_STEPS.find((m) => m > pctLost);
   const nextMilestoneLbs = (Math.floor(lostLbs / MILESTONE_STEP_LBS) + 1) * MILESTONE_STEP_LBS;
   const toNextMilestoneLbs = nextMilestoneLbs - lostLbs;
 
@@ -39,7 +40,7 @@ export function goalOutlook(data: AppData, now = Date.now()): GoalOutlook | unde
   return {
     lostLbs,
     pctLost,
-    reachedMarks: PCT_MARKS.filter((m) => m <= pctLost),
+    reachedMarks: PCT_STEPS.filter((m) => m <= pctLost),
     nextPctMark,
     toNextPctLbs: nextPctMark != null ? (start * nextPctMark) / 100 - lostLbs : undefined,
     nextMilestoneLbs,

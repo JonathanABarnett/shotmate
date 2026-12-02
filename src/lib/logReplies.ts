@@ -6,6 +6,7 @@ import { trendWeightLbs } from "./insights/noiseTrend";
 import { cycleOffsetDays } from "./insights/shared";
 import { isLongestYet, isNewLow } from "./records";
 import { streak } from "./shots";
+import { scaleSighting } from "./sightings";
 import { fmtWeight } from "./weight";
 
 /** A higher reading gets context from recent measurements, without guessing its cause. */
@@ -16,6 +17,8 @@ const MIN_WEIGHINS_FOR_TREND = 5;
 
 export function weightReply(data: AppData, entry: WeightEntry): string {
   const previous = data.weights.filter((w) => w.id !== entry.id);
+  const sighting = scaleSighting({ ...data, weights: [...previous, entry] });
+  if (sighting?.entryId === entry.id) return `${sighting.emoji} ${sighting.title} First time you've seen it.`;
   if (isNewLow(previous, entry)) {
     return `New low: ${fmtWeight(entry.lbs, data.settings.unit)} — quietly amazing 📉`;
   }
